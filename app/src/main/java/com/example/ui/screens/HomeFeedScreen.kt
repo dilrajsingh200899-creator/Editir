@@ -2,6 +2,7 @@ package com.example.ui.screens
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -27,9 +28,13 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.VolumeOff
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.PersonAdd
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -63,12 +68,23 @@ import com.example.data.ReelInsightEntity
 import com.example.ui.components.IgBookmarkIcon
 import com.example.ui.components.IgCommentIcon
 import com.example.ui.components.IgEyeViewIcon
+import com.example.ui.components.IgRepostIcon
 import com.example.ui.components.IgShareIcon
 import com.example.ui.components.MediaImage
 import com.example.ui.components.StoryAvatarRing
 import com.example.ui.components.VerifiedBadge
 import com.example.ui.theme.LocalIgColors
 import com.example.util.Formatters
+
+private data class SuggestedStory(val username: String, val avatarPath: String)
+
+private val suggestedHomeStories =
+  listOf(
+    SuggestedStory("im._harsh0", "res:reel_1"),
+    SuggestedStory("_draft.of.m08_", "res:reel_2"),
+    SuggestedStory("__kahlon_19", "res:reel_3"),
+    SuggestedStory("alex.clips", "res:avatar"),
+  )
 
 @Composable
 fun HomeFeedScreen(
@@ -77,6 +93,7 @@ fun HomeFeedScreen(
   onOpenInsights: (Long) -> Unit,
   onEditReel: (Long) -> Unit,
   onOpenDashboard: () -> Unit,
+  onAddReel: () -> Unit,
   onOpenReelPlayer: (Int) -> Unit,
 ) {
   val igColors = LocalIgColors.current
@@ -87,31 +104,61 @@ fun HomeFeedScreen(
         .background(igColors.background)
         .windowInsetsPadding(WindowInsets.statusBars)
   ) {
-    // Authentic Instagram Home Top Bar
-    Row(
-      modifier = Modifier.fillMaxWidth().height(48.dp).padding(horizontal = 16.dp),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.SpaceBetween,
+    // Authentic 2026 Instagram Home Top Bar: [+]   Instagram ⌄   [♥•]
+    Box(
+      modifier = Modifier.fillMaxWidth().height(50.dp).padding(horizontal = 8.dp),
     ) {
-      Text(
-        text = "Instagram",
-        color = igColors.textPrimary,
-        fontFamily = FontFamily.Serif,
-        fontStyle = FontStyle.Italic,
-        fontWeight = FontWeight.Bold,
-        fontSize = 25.sp,
-        letterSpacing = (-0.5).sp,
+      Icon(
+        imageVector = Icons.Default.Add,
+        contentDescription = "Create reel",
+        tint = igColors.textPrimary,
+        modifier =
+          Modifier.align(Alignment.CenterStart)
+            .minimumInteractiveComponentSize()
+            .clickable(onClick = onAddReel)
+            .padding(10.dp)
+            .size(26.dp),
       )
-      Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+
+      Row(
+        modifier =
+          Modifier.align(Alignment.Center)
+            .clickable(onClick = onOpenDashboard)
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Text(
+          text = "Instagram",
+          color = igColors.textPrimary,
+          fontFamily = FontFamily.Serif,
+          fontStyle = FontStyle.Italic,
+          fontWeight = FontWeight.Bold,
+          fontSize = 24.sp,
+          letterSpacing = (-0.5).sp,
+        )
+      }
+
+      Box(
+        modifier =
+          Modifier.align(Alignment.CenterEnd)
+            .minimumInteractiveComponentSize()
+            .clickable(onClick = onOpenDashboard)
+            .padding(10.dp),
+        contentAlignment = Alignment.Center,
+      ) {
         Icon(
           imageVector = Icons.Outlined.FavoriteBorder,
           contentDescription = "Activity & Insights",
           tint = igColors.textPrimary,
-          modifier = Modifier.size(24.dp).clickable(onClick = onOpenDashboard),
+          modifier = Modifier.size(24.dp),
         )
-        Box(modifier = Modifier.clickable(onClick = onOpenDashboard)) {
-          IgShareIcon(color = igColors.textPrimary, size = 22.dp)
-        }
+        Box(
+          modifier =
+            Modifier.align(Alignment.TopEnd)
+              .size(7.dp)
+              .clip(CircleShape)
+              .background(igColors.heartRed)
+        )
       }
     }
 
@@ -123,46 +170,85 @@ fun HomeFeedScreen(
         ) {
           item {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-              StoryAvatarRing(
-                avatarPath = profile.avatarPath,
-                hasStoryRing = profile.hasStoryRing,
-                contentDescription = "Your story",
-                size = 68.dp,
-                onClick = onOpenDashboard,
-              )
-              Spacer(modifier = Modifier.height(4.dp))
+              Box(modifier = Modifier.size(74.dp)) {
+                StoryAvatarRing(
+                  avatarPath = profile.avatarPath,
+                  hasStoryRing = profile.hasStoryRing,
+                  contentDescription = "Your story",
+                  size = 74.dp,
+                  onClick = onOpenDashboard,
+                )
+                Box(
+                  modifier =
+                    Modifier.align(Alignment.BottomEnd)
+                      .size(24.dp)
+                      .clip(CircleShape)
+                      .background(igColors.background)
+                      .padding(2.dp)
+                      .clip(CircleShape)
+                      .background(igColors.textPrimary),
+                  contentAlignment = Alignment.Center,
+                ) {
+                  Icon(
+                    imageVector = Icons.Default.Add,
+                    contentDescription = null,
+                    tint = igColors.background,
+                    modifier = Modifier.size(14.dp),
+                  )
+                }
+              }
+              Spacer(modifier = Modifier.height(5.dp))
               Text(
                 text = "Your story",
-                style = MaterialTheme.typography.bodySmall,
-                color = igColors.textSecondary,
-                maxLines = 1,
-              )
-            }
-          }
-          items(reels) { reel ->
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-              StoryAvatarRing(
-                avatarPath = reel.thumbnailPath,
-                hasStoryRing = true,
-                contentDescription = reel.title,
-                size = 68.dp,
-                onClick = { onOpenInsights(reel.id) },
-              )
-              Spacer(modifier = Modifier.height(4.dp))
-              Text(
-                text = Formatters.formatCompact(reel.viewsCount),
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                 color = igColors.textPrimary,
                 maxLines = 1,
               )
             }
           }
+
+          items(suggestedHomeStories) { story ->
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+              Box(modifier = Modifier.size(76.dp)) {
+                StoryAvatarRing(
+                  avatarPath = story.avatarPath,
+                  hasStoryRing = false,
+                  contentDescription = story.username,
+                  size = 74.dp,
+                  onClick = onOpenDashboard,
+                )
+                Box(
+                  modifier =
+                    Modifier.align(Alignment.BottomCenter)
+                      .clip(RoundedCornerShape(12.dp))
+                      .background(igColors.background)
+                      .border(0.8.dp, igColors.divider, RoundedCornerShape(12.dp))
+                      .padding(horizontal = 9.dp, vertical = 2.5.dp),
+                  contentAlignment = Alignment.Center,
+                ) {
+                  Icon(
+                    imageVector = Icons.Outlined.PersonAdd,
+                    contentDescription = null,
+                    tint = igColors.textPrimary,
+                    modifier = Modifier.size(13.dp),
+                  )
+                }
+              }
+              Spacer(modifier = Modifier.height(5.dp))
+              Text(
+                text = story.username,
+                style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp),
+                color = igColors.textPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+              )
+            }
+          }
         }
-        HorizontalDivider(thickness = 0.5.dp, color = igColors.divider)
       }
 
       itemsIndexed(reels, key = { _, r -> r.id }) { index, reel ->
-        FeedPostCard(
+        InstagramPostCard(
           profile = profile,
           reel = reel,
           onOpenReelPlayer = { onOpenReelPlayer(index) },
@@ -176,7 +262,7 @@ fun HomeFeedScreen(
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun FeedPostCard(
+fun InstagramPostCard(
   profile: CreatorProfileEntity,
   reel: ReelInsightEntity,
   onOpenReelPlayer: () -> Unit,
@@ -185,8 +271,17 @@ private fun FeedPostCard(
 ) {
   val igColors = LocalIgColors.current
   var isLiked by remember { mutableStateOf(false) }
+  var isCaptionExpanded by remember { mutableStateOf(false) }
+  val totalLikes = reel.likesCount + if (isLiked) 1L else 0L
+  val formattedAudio =
+    if (reel.audioLabel.startsWith("Original audio", ignoreCase = true)) {
+      "${profile.username} • Original audio"
+    } else {
+      reel.audioLabel
+    }
 
-  Column(modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
+  Column(modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp)) {
+    // Post header: avatar + username + audio + vertical 3-dots
     Row(
       modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp),
       verticalAlignment = Alignment.CenterVertically,
@@ -196,7 +291,7 @@ private fun FeedPostCard(
         MediaImage(
           path = profile.avatarPath,
           contentDescription = profile.username,
-          modifier = Modifier.size(32.dp).clip(CircleShape),
+          modifier = Modifier.size(34.dp).clip(CircleShape),
         )
         Spacer(modifier = Modifier.width(10.dp))
         Column {
@@ -212,17 +307,26 @@ private fun FeedPostCard(
               VerifiedBadge(size = 12.dp)
             }
           }
-          Text(
-            text = reel.audioLabel,
-            style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp),
-            color = igColors.textSecondary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-          )
+          Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+              imageVector = Icons.Default.MusicNote,
+              contentDescription = null,
+              tint = igColors.textPrimary,
+              modifier = Modifier.size(12.dp),
+            )
+            Spacer(modifier = Modifier.width(3.dp))
+            Text(
+              text = formattedAudio,
+              style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp),
+              color = igColors.textPrimary,
+              maxLines = 1,
+              overflow = TextOverflow.Ellipsis,
+            )
+          }
         }
       }
       Icon(
-        imageVector = Icons.Default.MoreHoriz,
+        imageVector = Icons.Default.MoreVert,
         contentDescription = "Edit post insights",
         tint = igColors.textPrimary,
         modifier =
@@ -233,6 +337,7 @@ private fun FeedPostCard(
       )
     }
 
+    // 4:5 Post media with duration top-right and mute speaker circle bottom-right
     Box(
       modifier =
         Modifier.fillMaxWidth()
@@ -245,33 +350,66 @@ private fun FeedPostCard(
         contentDescription = reel.title,
         modifier = Modifier.fillMaxSize(),
       )
+      Text(
+        text = Formatters.formatDuration(reel.durationSeconds),
+        style =
+          MaterialTheme.typography.labelMedium.copy(
+            fontSize = 12.5.sp,
+            shadow = Shadow(color = Color.Black.copy(alpha = 0.7f), offset = Offset(0f, 1f), blurRadius = 3f),
+          ),
+        color = Color.White,
+        fontWeight = FontWeight.SemiBold,
+        modifier = Modifier.align(Alignment.TopEnd).padding(horizontal = 10.dp, vertical = 8.dp),
+      )
+      Box(
+        modifier =
+          Modifier.align(Alignment.BottomEnd)
+            .padding(12.dp)
+            .size(28.dp)
+            .clip(CircleShape)
+            .background(Color.Black.copy(alpha = 0.58f)),
+        contentAlignment = Alignment.Center,
+      ) {
+        Icon(
+          imageVector = Icons.AutoMirrored.Outlined.VolumeOff,
+          contentDescription = null,
+          tint = Color.White,
+          modifier = Modifier.size(15.dp),
+        )
+      }
     }
 
-    // Authentic Instagram Creator Insights Bar
+    // 2026 Instagram Insights + Boost post Row: 👁️ 307 · View insights   [Boost post]
     Row(
       modifier =
         Modifier.fillMaxWidth()
           .clickable(onClick = onOpenInsights)
-          .padding(horizontal = 14.dp, vertical = 8.dp),
+          .padding(horizontal = 14.dp, vertical = 9.dp),
       horizontalArrangement = Arrangement.SpaceBetween,
       verticalAlignment = Alignment.CenterVertically,
     ) {
-      Text(
-        text = "View insights",
-        style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.5.sp),
-        color = igColors.blue,
-        fontWeight = FontWeight.SemiBold,
-      )
+      Row(verticalAlignment = Alignment.CenterVertically) {
+        IgEyeViewIcon(color = igColors.textPrimary, size = 16.dp)
+        Spacer(modifier = Modifier.width(6.dp))
+        Text(
+          text = "${Formatters.formatShortCount(reel.viewsCount)} \u00B7 View insights",
+          style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp),
+          color = igColors.textPrimary,
+          fontWeight = FontWeight.Medium,
+        )
+      }
       Box(
         modifier =
-          Modifier.clip(RoundedCornerShape(8.dp))
-            .background(igColors.blue)
+          Modifier.height(34.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .background(Color(0xFF4A5DF9))
             .clickable(onClick = onOpenInsights)
-            .padding(horizontal = 14.dp, vertical = 6.dp)
+            .padding(horizontal = 16.dp),
+        contentAlignment = Alignment.Center,
       ) {
         Text(
-          text = "Boost reel",
-          style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.5.sp),
+          text = "Boost post",
+          style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.5.sp),
           color = Color.White,
           fontWeight = FontWeight.SemiBold,
         )
@@ -279,33 +417,75 @@ private fun FeedPostCard(
     }
     HorizontalDivider(thickness = 0.5.dp, color = igColors.divider)
 
-    // Action Icons Row
+    // Action Icons Row with inline counts: ♡ 27   💬   🔁   ✈️   🔖
     Row(
-      modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp),
+      modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
       horizontalArrangement = Arrangement.SpaceBetween,
       verticalAlignment = Alignment.CenterVertically,
     ) {
       Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(
-          imageVector = if (isLiked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-          contentDescription = "Like",
-          tint = if (isLiked) igColors.heartRed else igColors.textPrimary,
-          modifier = Modifier.size(24.dp).clickable { isLiked = !isLiked },
-        )
-        IgCommentIcon(color = igColors.textPrimary, size = 22.dp)
-        IgShareIcon(color = igColors.textPrimary, size = 22.dp)
+        Row(
+          verticalAlignment = Alignment.CenterVertically,
+          modifier = Modifier.clickable { isLiked = !isLiked },
+        ) {
+          Icon(
+            imageVector = if (isLiked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+            contentDescription = "Like",
+            tint = if (isLiked) igColors.heartRed else igColors.textPrimary,
+            modifier = Modifier.size(24.dp),
+          )
+          if (totalLikes > 0) {
+            Spacer(modifier = Modifier.width(5.dp))
+            Text(
+              text = Formatters.formatShortCount(totalLikes),
+              style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.5.sp),
+              color = igColors.textPrimary,
+              fontWeight = FontWeight.SemiBold,
+            )
+          }
+        }
+        Row(
+          verticalAlignment = Alignment.CenterVertically,
+          modifier = Modifier.clickable(onClick = onEditReel),
+        ) {
+          IgCommentIcon(color = igColors.textPrimary, size = 22.dp)
+          if (reel.commentsCount > 0) {
+            Spacer(modifier = Modifier.width(5.dp))
+            Text(
+              text = Formatters.formatShortCount(reel.commentsCount),
+              style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.5.sp),
+              color = igColors.textPrimary,
+              fontWeight = FontWeight.SemiBold,
+            )
+          }
+        }
+        IgRepostIcon(color = igColors.textPrimary, size = 22.dp)
+        Row(
+          verticalAlignment = Alignment.CenterVertically,
+          modifier = Modifier.clickable(onClick = onOpenInsights),
+        ) {
+          IgShareIcon(color = igColors.textPrimary, size = 22.dp)
+          if (reel.sharesCount > 0) {
+            Spacer(modifier = Modifier.width(5.dp))
+            Text(
+              text = Formatters.formatShortCount(reel.sharesCount),
+              style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.5.sp),
+              color = igColors.textPrimary,
+              fontWeight = FontWeight.SemiBold,
+            )
+          }
+        }
       }
       IgBookmarkIcon(color = igColors.textPrimary, size = 22.dp)
     }
 
-    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp)) {
-      Text(
-        text = "${Formatters.formatExact(reel.likesCount + if (isLiked) 1 else 0)} likes",
-        style = MaterialTheme.typography.titleSmall.copy(fontSize = 13.5.sp),
-        color = igColors.textPrimary,
-        fontWeight = FontWeight.SemiBold,
-      )
-      Spacer(modifier = Modifier.height(2.dp))
+    // Username + Caption + "... more" + Date
+    Column(
+      modifier =
+        Modifier.fillMaxWidth()
+          .padding(horizontal = 14.dp)
+          .clickable { isCaptionExpanded = !isCaptionExpanded }
+    ) {
       Text(
         text =
           buildAnnotatedString {
@@ -314,14 +494,14 @@ private fun FeedPostCard(
             }
             withStyle(SpanStyle(color = igColors.textPrimary)) { append(reel.title) }
           },
-        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.5.sp),
-        maxLines = 2,
+        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.5.sp, lineHeight = 18.sp),
+        maxLines = if (isCaptionExpanded) Int.MAX_VALUE else 2,
         overflow = TextOverflow.Ellipsis,
       )
       Spacer(modifier = Modifier.height(3.dp))
       Text(
         text = reel.postedDateLabel,
-        style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp),
+        style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
         color = igColors.textSecondary,
       )
     }

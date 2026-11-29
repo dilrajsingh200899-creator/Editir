@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
@@ -29,10 +31,10 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.outlined.Link
-import androidx.compose.material.icons.outlined.PersonAdd
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
@@ -43,23 +45,26 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.CreatorProfileEntity
 import com.example.data.ReelInsightEntity
-import com.example.ui.components.IgCreateIcon
+import com.example.ui.components.IgBoostArrowIcon
 import com.example.ui.components.IgEyeViewIcon
 import com.example.ui.components.IgGridIcon
 import com.example.ui.components.IgMenuHamburgerIcon
 import com.example.ui.components.IgReelsIcon
 import com.example.ui.components.IgTaggedIcon
+import com.example.ui.components.IgThreadsIcon
 import com.example.ui.components.MediaImage
 import com.example.ui.components.StoryAvatarRing
 import com.example.ui.components.VerifiedBadge
@@ -76,12 +81,13 @@ fun ProfileScreen(
   onOpenAccountSwitcher: () -> Unit,
   onOpenMenu: () -> Unit,
   onAddReel: () -> Unit,
+  onOpenProfilePosts: (Int) -> Unit,
   onOpenReelPlayer: (Int) -> Unit,
   onOpenReelInsights: (Long) -> Unit,
   onQuickEditReel: (Long) -> Unit,
 ) {
   val igColors = LocalIgColors.current
-  var selectedTab by remember { mutableIntStateOf(1) }
+  var selectedTab by remember { mutableIntStateOf(0) }
 
   Column(
     modifier =
@@ -89,16 +95,33 @@ fun ProfileScreen(
         .background(igColors.background)
         .windowInsetsPadding(WindowInsets.statusBars)
   ) {
-    // Authentic Instagram Top Header Bar
-    Row(
-      modifier = Modifier.fillMaxWidth().height(48.dp).padding(start = 16.dp, end = 6.dp),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.SpaceBetween,
+    // Top Header Bar: [+]  podvaultshow ⌄  [Threads] [≡]
+    Box(
+      modifier = Modifier.fillMaxWidth().height(48.dp).padding(horizontal = 6.dp),
     ) {
+      Box(
+        modifier =
+          Modifier.align(Alignment.CenterStart)
+            .minimumInteractiveComponentSize()
+            .testTag("profile_add_button")
+            .clickable(onClick = onAddReel)
+            .padding(10.dp),
+        contentAlignment = Alignment.Center,
+      ) {
+        Icon(
+          imageVector = Icons.Default.Add,
+          contentDescription = "Create reel",
+          tint = igColors.textPrimary,
+          modifier = Modifier.size(27.dp),
+        )
+      }
+
       Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier =
-          Modifier.testTag("profile_account_switcher")
+          Modifier.align(Alignment.Center)
+            .padding(horizontal = 92.dp)
+            .testTag("profile_account_switcher")
             .combinedClickable(
               onClick = onOpenAccountSwitcher,
               onLongClick = onEditProfile,
@@ -106,7 +129,7 @@ fun ProfileScreen(
       ) {
         Text(
           text = profile.username,
-          style = MaterialTheme.typography.titleLarge.copy(fontSize = 21.sp, letterSpacing = (-0.4).sp),
+          style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.5.sp, letterSpacing = (-0.4).sp),
           color = igColors.textPrimary,
           fontWeight = FontWeight.Bold,
           maxLines = 1,
@@ -116,7 +139,7 @@ fun ProfileScreen(
           Spacer(modifier = Modifier.width(5.dp))
           VerifiedBadge(size = 15.dp)
         }
-        Spacer(modifier = Modifier.width(2.dp))
+        Spacer(modifier = Modifier.width(3.dp))
         Icon(
           imageVector = Icons.Default.KeyboardArrowDown,
           contentDescription = "Switch account",
@@ -125,23 +148,25 @@ fun ProfileScreen(
         )
       }
 
-      Row(verticalAlignment = Alignment.CenterVertically) {
+      Row(
+        modifier = Modifier.align(Alignment.CenterEnd),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
         Box(
           modifier =
             Modifier.minimumInteractiveComponentSize()
-              .testTag("profile_add_button")
-              .clickable(onClick = onAddReel)
-              .padding(10.dp),
+              .clickable(onClick = onOpenAccountSwitcher)
+              .padding(8.dp),
           contentAlignment = Alignment.Center,
         ) {
-          IgCreateIcon(color = igColors.textPrimary, size = 23.dp)
+          IgThreadsIcon(color = igColors.textPrimary, size = 23.dp)
         }
         Box(
           modifier =
             Modifier.minimumInteractiveComponentSize()
               .testTag("profile_menu_button")
               .clickable(onClick = onOpenMenu)
-              .padding(10.dp),
+              .padding(8.dp),
           contentAlignment = Alignment.Center,
         ) {
           IgMenuHamburgerIcon(color = igColors.textPrimary, size = 24.dp)
@@ -151,12 +176,14 @@ fun ProfileScreen(
 
     LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 12.dp)) {
       item {
-        // Avatar + Stats Row (exact Instagram proportions)
+        // Avatar with floating Note bubble + Name above stats row
         Row(
-          modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 10.dp),
-          verticalAlignment = Alignment.CenterVertically,
+          modifier =
+            Modifier.fillMaxWidth()
+              .padding(start = 16.dp, end = 16.dp, top = 22.dp, bottom = 10.dp),
+          verticalAlignment = Alignment.Top,
         ) {
-          Box(modifier = Modifier.size(84.dp)) {
+          Box(modifier = Modifier.size(86.dp)) {
             StoryAvatarRing(
               avatarPath = profile.avatarPath,
               hasStoryRing = profile.hasStoryRing,
@@ -164,91 +191,111 @@ fun ProfileScreen(
               size = 84.dp,
               onClick = onEditProfile,
             )
+
+            // Floating Note thought pill overlapping top of avatar
+            ProfileNoteBubble(
+              text = "Obsessed\nwith...",
+              modifier = Modifier.align(Alignment.TopCenter).offset(y = (-20).dp),
+              onClick = onEditProfile,
+            )
+
+            // Bottom-right black/contrast '+' circle badge
             if (!profile.hasStoryRing) {
               Box(
                 modifier =
                   Modifier.align(Alignment.BottomEnd)
-                    .size(24.dp)
+                    .size(26.dp)
                     .clip(CircleShape)
                     .background(igColors.background)
                     .padding(2.dp)
                     .clip(CircleShape)
-                    .background(igColors.blue),
+                    .background(igColors.textPrimary),
                 contentAlignment = Alignment.Center,
               ) {
                 Icon(
                   imageVector = Icons.Default.Add,
                   contentDescription = null,
-                  tint = Color.White,
-                  modifier = Modifier.size(14.dp),
+                  tint = igColors.background,
+                  modifier = Modifier.size(15.dp),
                 )
               }
             }
           }
-          Spacer(modifier = Modifier.width(24.dp))
-          Row(
+
+          Spacer(modifier = Modifier.width(22.dp))
+
+          Column(
             modifier =
-              Modifier.weight(1f).combinedClickable(
-                onClick = onEditProfile,
-                onLongClick = onEditProfile,
-              ),
-            horizontalArrangement = Arrangement.SpaceBetween,
+              Modifier.weight(1f)
+                .padding(top = 4.dp)
+                .combinedClickable(
+                  onClick = onEditProfile,
+                  onLongClick = onEditProfile,
+                ),
           ) {
-            ProfileStatColumn(
-              count = Formatters.formatCompact(profile.postsCount),
-              label = if (profile.postsCount == 1L) "post" else "posts",
+            Text(
+              text = profile.fullName,
+              style = MaterialTheme.typography.titleSmall.copy(fontSize = 14.5.sp),
+              color = igColors.textPrimary,
+              fontWeight = FontWeight.SemiBold,
+              maxLines = 1,
+              overflow = TextOverflow.Ellipsis,
             )
-            ProfileStatColumn(
-              count = Formatters.formatCompact(profile.followersCount),
-              label = if (profile.followersCount == 1L) "follower" else "followers",
-            )
-            ProfileStatColumn(
-              count = Formatters.formatCompact(profile.followingCount),
-              label = "following",
-            )
+            Spacer(modifier = Modifier.height(7.dp))
+            Row(
+              modifier = Modifier.fillMaxWidth().padding(end = 10.dp),
+              horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+              ProfileStatColumn(
+                count = Formatters.formatCompact(profile.postsCount),
+                label = if (profile.postsCount == 1L) "post" else "posts",
+              )
+              ProfileStatColumn(
+                count = Formatters.formatCompact(profile.followersCount),
+                label = if (profile.followersCount == 1L) "follower" else "followers",
+              )
+              ProfileStatColumn(
+                count = Formatters.formatCompact(profile.followingCount),
+                label = "following",
+              )
+            }
           }
         }
       }
 
       item {
-        // Name, Category, Bio, Link
+        // Category (optional), Bio, Link, and "+ Add banners" pill
         Column(
           modifier =
             Modifier.fillMaxWidth()
               .padding(horizontal = 16.dp)
               .combinedClickable(onClick = onEditProfile, onLongClick = onEditProfile)
         ) {
-          Text(
-            text = profile.fullName,
-            style = MaterialTheme.typography.titleSmall.copy(fontSize = 14.sp),
-            color = igColors.textPrimary,
-            fontWeight = FontWeight.SemiBold,
-          )
           if (profile.categoryLabel.isNotBlank()) {
             Text(
               text = profile.categoryLabel,
               style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.5.sp),
               color = igColors.textSecondary,
             )
+            Spacer(modifier = Modifier.height(2.dp))
           }
           if (profile.bio.isNotBlank()) {
-            Spacer(modifier = Modifier.height(1.dp))
             Text(
               text = profile.bio,
-              style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.8.sp, lineHeight = 18.sp),
+              style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.8.sp, lineHeight = 18.5.sp),
               color = igColors.textPrimary,
             )
           }
           if (profile.websiteLink.isNotBlank()) {
-            Spacer(modifier = Modifier.height(3.dp))
+            Spacer(modifier = Modifier.height(4.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
               Icon(
                 imageVector = Icons.Outlined.Link,
                 contentDescription = null,
                 tint = igColors.linkBlue,
-                modifier = Modifier.size(15.dp),
+                modifier = Modifier.size(16.dp).rotate(-35f),
               )
-              Spacer(modifier = Modifier.width(5.dp))
+              Spacer(modifier = Modifier.width(6.dp))
               Text(
                 text = profile.websiteLink,
                 style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.8.sp),
@@ -257,45 +304,72 @@ fun ProfileScreen(
               )
             }
           }
-        }
-      }
-
-      item {
-        Spacer(modifier = Modifier.height(11.dp))
-        // Subtle, authentic Instagram Professional Dashboard box
-        Box(
-          modifier =
-            Modifier.fillMaxWidth()
-              .padding(horizontal = 16.dp)
-              .clip(RoundedCornerShape(8.dp))
-              .background(igColors.surfaceCard)
-              .testTag("professional_dashboard_card")
-              .clickable(onClick = onOpenDashboard)
-              .padding(horizontal = 12.dp, vertical = 9.dp)
-        ) {
-          Column(modifier = Modifier.fillMaxWidth()) {
-            Text(
-              text = "Professional dashboard",
-              style = MaterialTheme.typography.titleSmall.copy(fontSize = 13.5.sp),
-              color = igColors.textPrimary,
-              fontWeight = FontWeight.SemiBold,
+          Spacer(modifier = Modifier.height(8.dp))
+          Row(
+            modifier =
+              Modifier.clip(RoundedCornerShape(50))
+                .border(1.dp, igColors.divider, RoundedCornerShape(50))
+                .clickable(onClick = onEditProfile)
+                .padding(horizontal = 11.dp, vertical = 5.dp),
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
+            Icon(
+              imageVector = Icons.Default.Add,
+              contentDescription = null,
+              tint = igColors.textSecondary,
+              modifier = Modifier.size(14.dp),
             )
-            Spacer(modifier = Modifier.height(1.dp))
+            Spacer(modifier = Modifier.width(4.dp))
             Text(
-              text = "${Formatters.formatCompact(profile.reach30d)} views in the last 30 days.",
-              style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
+              text = "Add banners",
+              style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.5.sp),
               color = igColors.textSecondary,
+              fontWeight = FontWeight.Medium,
             )
           }
         }
       }
 
       item {
-        Spacer(modifier = Modifier.height(8.dp))
-        // Action Buttons Row: Edit profile | Share profile | +Person
+        Spacer(modifier = Modifier.height(10.dp))
+        // "Your dashboard" card with green trend arrow matching 2026 screenshot
+        Box(
+          modifier =
+            Modifier.fillMaxWidth()
+              .padding(horizontal = 16.dp)
+              .clip(RoundedCornerShape(12.dp))
+              .background(igColors.surfaceCard)
+              .testTag("professional_dashboard_card")
+              .clickable(onClick = onOpenDashboard)
+              .padding(horizontal = 14.dp, vertical = 12.dp)
+        ) {
+          Column(modifier = Modifier.fillMaxWidth()) {
+            Text(
+              text = "Your dashboard",
+              style = MaterialTheme.typography.titleSmall.copy(fontSize = 14.sp),
+              color = igColors.textPrimary,
+              fontWeight = FontWeight.SemiBold,
+            )
+            Spacer(modifier = Modifier.height(3.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+              IgBoostArrowIcon(color = igColors.growthGreen, size = 15.dp)
+              Spacer(modifier = Modifier.width(6.dp))
+              Text(
+                text = "${Formatters.formatWithOneDecimalK(profile.reach30d)} views in the last 30 days.",
+                style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp),
+                color = igColors.textSecondary,
+              )
+            }
+          }
+        }
+      }
+
+      item {
+        Spacer(modifier = Modifier.height(10.dp))
+        // Equal-width "Edit profile" & "Share profile" buttons
         Row(
           modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-          horizontalArrangement = Arrangement.spacedBy(6.dp),
+          horizontalArrangement = Arrangement.spacedBy(8.dp),
           verticalAlignment = Alignment.CenterVertically,
         ) {
           ProfileActionPill(
@@ -308,28 +382,12 @@ fun ProfileScreen(
             modifier = Modifier.weight(1f),
             onClick = onOpenDashboard,
           )
-          Box(
-            modifier =
-              Modifier.height(32.dp)
-                .width(34.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .background(igColors.surfaceElevated)
-                .clickable(onClick = onOpenDashboard),
-            contentAlignment = Alignment.Center,
-          ) {
-            Icon(
-              imageVector = Icons.Outlined.PersonAdd,
-              contentDescription = "Discover creators",
-              tint = igColors.textPrimary,
-              modifier = Modifier.size(16.dp),
-            )
-          }
         }
       }
 
       item {
-        Spacer(modifier = Modifier.height(12.dp))
-        // Authentic Instagram Profile Content Tabs (Grid / Reels / Tagged)
+        Spacer(modifier = Modifier.height(10.dp))
+        // Profile Content Tabs (Grid / Reels / Tagged)
         Column(modifier = Modifier.fillMaxWidth()) {
           Row(modifier = Modifier.fillMaxWidth().height(42.dp)) {
             ProfileTabSlot(
@@ -337,7 +395,7 @@ fun ProfileScreen(
               modifier = Modifier.weight(1f),
               onClick = { selectedTab = 0 },
             ) { color ->
-              IgGridIcon(color = color, size = 22.dp)
+              IgGridIcon(color = color, filled = selectedTab == 0, size = 22.dp)
             }
             ProfileTabSlot(
               selected = selectedTab == 1,
@@ -395,7 +453,7 @@ fun ProfileScreen(
                   isReelsTab = selectedTab == 1,
                   modifier = Modifier.weight(1f),
                   onClick = {
-                    if (selectedTab == 1) onOpenReelPlayer(flatIdx) else onOpenReelInsights(reel.id)
+                    if (selectedTab == 1) onOpenReelPlayer(flatIdx) else onOpenProfilePosts(flatIdx)
                   },
                   onLongClick = { onQuickEditReel(reel.id) },
                 )
@@ -407,6 +465,49 @@ fun ProfileScreen(
         }
       }
     }
+  }
+}
+
+@Composable
+private fun ProfileNoteBubble(
+  text: String,
+  modifier: Modifier = Modifier,
+  onClick: () -> Unit,
+) {
+  val igColors = LocalIgColors.current
+  val bubbleBg = if (igColors.isDark) igColors.surfaceElevated else Color.White
+  val borderColor = igColors.divider.copy(alpha = 0.45f)
+
+  Box(modifier = modifier.clickable(onClick = onClick)) {
+    Surface(
+      shape = RoundedCornerShape(16.dp),
+      color = bubbleBg,
+      shadowElevation = 4.dp,
+      tonalElevation = 0.dp,
+      border = BorderStroke(0.5.dp, borderColor),
+    ) {
+      Text(
+        text = text,
+        style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, lineHeight = 13.sp),
+        color = igColors.textSecondary,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
+      )
+    }
+    Surface(
+      shape = CircleShape,
+      color = bubbleBg,
+      shadowElevation = 2.dp,
+      border = BorderStroke(0.5.dp, borderColor),
+      modifier = Modifier.align(Alignment.BottomStart).offset(x = 12.dp, y = 4.dp).size(8.dp),
+    ) {}
+    Surface(
+      shape = CircleShape,
+      color = bubbleBg,
+      shadowElevation = 2.dp,
+      border = BorderStroke(0.5.dp, borderColor),
+      modifier = Modifier.align(Alignment.BottomStart).offset(x = 17.dp, y = 10.dp).size(4.5.dp),
+    ) {}
   }
 }
 
@@ -434,7 +535,7 @@ private fun ProfileActionPill(text: String, modifier: Modifier = Modifier, onCli
   Box(
     modifier =
       modifier
-        .height(32.dp)
+        .height(34.dp)
         .clip(RoundedCornerShape(8.dp))
         .background(igColors.surfaceElevated)
         .clickable(onClick = onClick),
@@ -464,8 +565,8 @@ private fun ProfileTabSlot(
       Box(
         modifier =
           Modifier.align(Alignment.BottomCenter)
-            .fillMaxWidth(0.75f)
-            .height(1.8.dp)
+            .width(46.dp)
+            .height(2.dp)
             .background(igColors.textPrimary)
       )
     }
@@ -495,7 +596,6 @@ private fun ReelGridTile(
       modifier = Modifier.fillMaxSize(),
     )
 
-    // Ultra-subtle edge scrim matching native Instagram Reels grid
     Box(
       modifier =
         Modifier.align(Alignment.BottomCenter)
@@ -513,7 +613,7 @@ private fun ReelGridTile(
       )
     } else if (!isReelsTab) {
       Box(modifier = Modifier.align(Alignment.TopEnd).padding(6.dp)) {
-        IgReelsIcon(color = Color.White, filled = false, size = 16.dp)
+        IgReelsIcon(color = Color.White, filled = true, size = 18.dp)
       }
     }
 

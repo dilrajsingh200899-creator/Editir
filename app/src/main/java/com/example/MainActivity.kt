@@ -37,6 +37,7 @@ import com.example.ui.ReelMetricsViewModel
 import com.example.ui.components.InstagramBottomBar
 import com.example.ui.screens.HomeFeedScreen
 import com.example.ui.screens.ProfessionalDashboardScreen
+import com.example.ui.screens.ProfilePostsScreen
 import com.example.ui.screens.ProfileScreen
 import com.example.ui.screens.ReelInsightsScreen
 import com.example.ui.screens.ReelsPlayerScreen
@@ -113,6 +114,7 @@ fun ReelMetricsApp(viewModel: ReelMetricsViewModel = viewModel()) {
                 onOpenInsights = { id -> viewModel.pushOverlay(OverlayScreen.ReelInsights(id)) },
                 onEditReel = { id -> viewModel.openEditor(EditorSheetState.EditReel(id)) },
                 onOpenDashboard = { viewModel.pushOverlay(OverlayScreen.ProfessionalDashboard) },
+                onAddReel = { viewModel.openEditor(EditorSheetState.AddReel) },
                 onOpenReelPlayer = { idx -> viewModel.openReelsAtIndex(idx) },
               )
             MainTab.SEARCH ->
@@ -138,6 +140,7 @@ fun ReelMetricsApp(viewModel: ReelMetricsViewModel = viewModel()) {
                 onOpenAccountSwitcher = { viewModel.openEditor(EditorSheetState.AccountSwitcher) },
                 onOpenMenu = { viewModel.openEditor(EditorSheetState.MenuSheet) },
                 onAddReel = { viewModel.openEditor(EditorSheetState.AddReel) },
+                onOpenProfilePosts = { idx -> viewModel.pushOverlay(OverlayScreen.ProfilePosts(idx)) },
                 onOpenReelPlayer = { idx -> viewModel.openReelsAtIndex(idx) },
                 onOpenReelInsights = { id -> viewModel.pushOverlay(OverlayScreen.ReelInsights(id)) },
                 onQuickEditReel = { id -> viewModel.openEditor(EditorSheetState.EditReel(id)) },
@@ -150,7 +153,7 @@ fun ReelMetricsApp(viewModel: ReelMetricsViewModel = viewModel()) {
           avatarPath = currentProfile.avatarPath,
           forceDark = activeTab == MainTab.REELS,
           onSelectTab = { tab -> viewModel.selectTab(tab) },
-          onAddClick = { viewModel.openEditor(EditorSheetState.AddReel) },
+          onMessagesOrInsightsClick = { viewModel.pushOverlay(OverlayScreen.ProfessionalDashboard) },
         )
       }
 
@@ -179,6 +182,16 @@ fun ReelMetricsApp(viewModel: ReelMetricsViewModel = viewModel()) {
                   onSelectTimeframe = viewModel::selectTimeframe,
                   onOpenReelInsights = { id -> viewModel.pushOverlay(OverlayScreen.ReelInsights(id)) },
                   onEditDashboard = { viewModel.openEditor(EditorSheetState.EditDashboard) },
+                  onBack = viewModel::popOverlay,
+                )
+              is OverlayScreen.ProfilePosts ->
+                ProfilePostsScreen(
+                  profile = currentProfile,
+                  reels = reels,
+                  initialIndex = screen.initialIndex,
+                  onOpenReelPlayer = { idx -> viewModel.openReelsAtIndex(idx) },
+                  onOpenInsights = { id -> viewModel.pushOverlay(OverlayScreen.ReelInsights(id)) },
+                  onEditReel = { id -> viewModel.openEditor(EditorSheetState.EditReel(id)) },
                   onBack = viewModel::popOverlay,
                 )
               is OverlayScreen.ReelInsights -> {

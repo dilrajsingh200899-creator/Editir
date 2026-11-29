@@ -26,12 +26,21 @@ fun IgReelsIcon(
 ) {
   Canvas(modifier = modifier.size(size)) {
     val w = this.size.width
-    val h = this.size.height
-    val stroke = w * 0.082f
-    val pad = w * 0.10f
+    val stroke = w * 0.088f
+    val pad = w * 0.11f
     val boxSize = w - pad * 2
-    val r = w * 0.22f
-    val topBarY = pad + boxSize * 0.30f
+    val r = w * 0.25f
+
+    val playPath =
+      Path().apply {
+        val cx = w * 0.525f
+        val cy = w * 0.50f
+        val pr = boxSize * 0.21f
+        moveTo(cx - pr * 0.70f, cy - pr * 0.85f)
+        lineTo(cx + pr * 0.90f, cy)
+        lineTo(cx - pr * 0.70f, cy + pr * 0.85f)
+        close()
+      }
 
     if (filled) {
       drawRoundRect(
@@ -41,32 +50,8 @@ fun IgReelsIcon(
         cornerRadius = CornerRadius(r, r),
         style = Fill,
       )
-      // Cutout lines & play triangle in contrast
-      val cutout = if (color == Color.White) Color.Black else Color.White
-      drawLine(cutout, Offset(pad, topBarY), Offset(pad + boxSize, topBarY), strokeWidth = stroke * 0.9f)
-      drawLine(
-        cutout,
-        Offset(pad + boxSize * 0.34f, pad),
-        Offset(pad + boxSize * 0.44f, topBarY),
-        strokeWidth = stroke * 0.9f,
-      )
-      drawLine(
-        cutout,
-        Offset(pad + boxSize * 0.65f, pad),
-        Offset(pad + boxSize * 0.75f, topBarY),
-        strokeWidth = stroke * 0.9f,
-      )
-      val playPath =
-        Path().apply {
-          val cx = w * 0.52f
-          val cy = topBarY + (pad + boxSize - topBarY) * 0.50f
-          val pr = boxSize * 0.16f
-          moveTo(cx - pr * 0.65f, cy - pr * 0.82f)
-          lineTo(cx + pr * 0.95f, cy)
-          lineTo(cx - pr * 0.65f, cy + pr * 0.82f)
-          close()
-        }
-      drawPath(playPath, color = cutout)
+      val cutout = if (color == Color.White) Color(0xFF1A1A1A) else Color.White
+      drawPath(playPath, color = cutout, style = Fill)
     } else {
       drawRoundRect(
         color = color,
@@ -75,51 +60,54 @@ fun IgReelsIcon(
         cornerRadius = CornerRadius(r, r),
         style = Stroke(width = stroke, join = StrokeJoin.Round),
       )
-      drawLine(color, Offset(pad, topBarY), Offset(pad + boxSize, topBarY), strokeWidth = stroke * 0.9f)
-      drawLine(
-        color,
-        Offset(pad + boxSize * 0.34f, pad),
-        Offset(pad + boxSize * 0.44f, topBarY),
-        strokeWidth = stroke * 0.9f,
+      drawPath(
+        playPath,
+        color = color,
+        style = Stroke(width = stroke * 0.92f, join = StrokeJoin.Round),
       )
-      drawLine(
-        color,
-        Offset(pad + boxSize * 0.65f, pad),
-        Offset(pad + boxSize * 0.75f, topBarY),
-        strokeWidth = stroke * 0.9f,
-      )
-      val playPath =
-        Path().apply {
-          val cx = w * 0.52f
-          val cy = topBarY + (pad + boxSize - topBarY) * 0.50f
-          val pr = boxSize * 0.15f
-          moveTo(cx - pr * 0.65f, cy - pr * 0.82f)
-          lineTo(cx + pr * 0.95f, cy)
-          lineTo(cx - pr * 0.65f, cy + pr * 0.82f)
-          close()
-        }
-      drawPath(playPath, color = color)
     }
   }
 }
 
 @Composable
-fun IgGridIcon(color: Color, size: Dp = 22.dp, modifier: Modifier = Modifier) {
+fun IgGridIcon(
+  color: Color,
+  filled: Boolean = false,
+  size: Dp = 22.dp,
+  modifier: Modifier = Modifier,
+) {
   Canvas(modifier = modifier.size(size)) {
     val w = this.size.width
-    val pad = w * 0.12f
+    val pad = w * 0.13f
     val box = w - pad * 2
-    val stroke = w * 0.08f
-    drawRect(
-      color = color,
-      topLeft = Offset(pad, pad),
-      size = Size(box, box),
-      style = Stroke(width = stroke),
-    )
-    for (i in 1..2) {
-      val pos = pad + box * (i / 3f)
-      drawLine(color, Offset(pos, pad), Offset(pos, pad + box), strokeWidth = stroke * 0.9f)
-      drawLine(color, Offset(pad, pos), Offset(pad + box, pos), strokeWidth = stroke * 0.9f)
+    if (filled) {
+      val gap = w * 0.085f
+      val cell = (box - gap * 2f) / 3f
+      val r = CornerRadius(w * 0.035f, w * 0.035f)
+      for (row in 0..2) {
+        for (col in 0..2) {
+          drawRoundRect(
+            color = color,
+            topLeft = Offset(pad + col * (cell + gap), pad + row * (cell + gap)),
+            size = Size(cell, cell),
+            cornerRadius = r,
+            style = Fill,
+          )
+        }
+      }
+    } else {
+      val stroke = w * 0.08f
+      drawRect(
+        color = color,
+        topLeft = Offset(pad, pad),
+        size = Size(box, box),
+        style = Stroke(width = stroke),
+      )
+      for (i in 1..2) {
+        val pos = pad + box * (i / 3f)
+        drawLine(color, Offset(pos, pad), Offset(pos, pad + box), strokeWidth = stroke * 0.9f)
+        drawLine(color, Offset(pad, pos), Offset(pad + box, pos), strokeWidth = stroke * 0.9f)
+      }
     }
   }
 }
@@ -128,37 +116,35 @@ fun IgGridIcon(color: Color, size: Dp = 22.dp, modifier: Modifier = Modifier) {
 fun IgTaggedIcon(color: Color, size: Dp = 23.dp, modifier: Modifier = Modifier) {
   Canvas(modifier = modifier.size(size)) {
     val w = this.size.width
-    val stroke = w * 0.08f
-    val pad = w * 0.12f
-    val topTab = w * 0.20f
-    val boxTop = pad + w * 0.06f
+    val stroke = w * 0.082f
+    val pad = w * 0.13f
+    val boxTop = pad + w * 0.07f
     val boxBottom = w - pad
+    val corner = w * 0.13f
     val path =
       Path().apply {
-        moveTo(pad + w * 0.14f, boxTop)
+        moveTo(pad + corner, boxTop)
         lineTo(w * 0.42f, boxTop)
-        lineTo(w * 0.50f, pad)
+        lineTo(w * 0.50f, pad - w * 0.01f)
         lineTo(w * 0.58f, boxTop)
-        lineTo(w - pad - w * 0.14f, boxTop)
-        quadraticTo(w - pad, boxTop, w - pad, boxTop + w * 0.14f)
-        lineTo(w - pad, boxBottom - w * 0.14f)
-        quadraticTo(w - pad, boxBottom, w - pad - w * 0.14f, boxBottom)
-        lineTo(pad + w * 0.14f, boxBottom)
-        quadraticTo(pad, boxBottom, pad, boxBottom - w * 0.14f)
-        lineTo(pad, boxTop + w * 0.14f)
-        quadraticTo(pad, boxTop, pad + w * 0.14f, boxTop)
+        lineTo(w - pad - corner, boxTop)
+        quadraticTo(w - pad, boxTop, w - pad, boxTop + corner)
+        lineTo(w - pad, boxBottom - corner)
+        quadraticTo(w - pad, boxBottom, w - pad - corner, boxBottom)
+        lineTo(pad + corner, boxBottom)
+        quadraticTo(pad, boxBottom, pad, boxBottom - corner)
+        lineTo(pad, boxTop + corner)
+        quadraticTo(pad, boxTop, pad + corner, boxTop)
         close()
       }
     drawPath(path, color = color, style = Stroke(width = stroke, join = StrokeJoin.Round))
-    // Head circle
     drawCircle(
       color = color,
-      radius = w * 0.12f,
-      center = Offset(w * 0.50f, w * 0.48f),
+      radius = w * 0.115f,
+      center = Offset(w * 0.50f, w * 0.47f),
       style = Stroke(width = stroke),
     )
-    // Shoulders arc
-    val arcRect = Rect(w * 0.28f, w * 0.65f, w * 0.72f, w * 0.95f)
+    val arcRect = Rect(w * 0.30f, w * 0.64f, w * 0.70f, w * 0.96f)
     drawArc(
       color = color,
       startAngle = 195f,
@@ -272,6 +258,38 @@ fun IgMenuHamburgerIcon(color: Color, size: Dp = 24.dp, modifier: Modifier = Mod
 }
 
 @Composable
+fun IgThreadsIcon(color: Color, size: Dp = 23.dp, modifier: Modifier = Modifier) {
+  Canvas(modifier = modifier.size(size)) {
+    val w = this.size.width
+    val stroke = w * 0.085f
+    // Outer C-like @ curve matching Instagram Threads shortcut icon
+    drawArc(
+      color = color,
+      startAngle = 38f,
+      sweepAngle = 290f,
+      useCenter = false,
+      topLeft = Offset(w * 0.14f, w * 0.12f),
+      size = Size(w * 0.72f, w * 0.76f),
+      style = Stroke(width = stroke, cap = StrokeCap.Round),
+    )
+    // Inner @ swirl loop
+    val swirl =
+      Path().apply {
+        moveTo(w * 0.62f, w * 0.44f)
+        cubicTo(w * 0.62f, w * 0.30f, w * 0.36f, w * 0.31f, w * 0.36f, w * 0.50f)
+        cubicTo(w * 0.36f, w * 0.68f, w * 0.63f, w * 0.68f, w * 0.63f, w * 0.50f)
+        cubicTo(w * 0.63f, w * 0.41f, w * 0.48f, w * 0.40f, w * 0.48f, w * 0.52f)
+        cubicTo(w * 0.48f, w * 0.63f, w * 0.80f, w * 0.66f, w * 0.84f, w * 0.42f)
+      }
+    drawPath(
+      path = swirl,
+      color = color,
+      style = Stroke(width = stroke * 0.92f, cap = StrokeCap.Round, join = StrokeJoin.Round),
+    )
+  }
+}
+
+@Composable
 fun IgShareIcon(color: Color, size: Dp = 22.dp, modifier: Modifier = Modifier) {
   Canvas(modifier = modifier.size(size)) {
     val w = this.size.width
@@ -299,12 +317,123 @@ fun IgShareIcon(color: Color, size: Dp = 22.dp, modifier: Modifier = Modifier) {
 fun IgCommentIcon(color: Color, size: Dp = 22.dp, modifier: Modifier = Modifier) {
   Canvas(modifier = modifier.size(size)) {
     val w = this.size.width
-    val stroke = w * 0.082f
+    val stroke = w * 0.085f
+    val r = w * 0.37f
+    val cx = w * 0.50f
+    val cy = w * 0.49f
+    // Circular bubble with subtle bottom-right speech tail matching Instagram UI
     val path =
       Path().apply {
-        addOval(Rect(w * 0.12f, w * 0.12f, w * 0.88f, w * 0.86f))
+        addArc(
+          oval = Rect(cx - r, cy - r, cx + r, cy + r),
+          startAngleDegrees = 55f,
+          sweepAngleDegrees = 335f,
+        )
+        lineTo(w * 0.87f, w * 0.87f)
+        close()
       }
-    drawPath(path, color = color, style = Stroke(width = stroke))
+    drawPath(
+      path,
+      color = color,
+      style = Stroke(width = stroke, cap = StrokeCap.Round, join = StrokeJoin.Round),
+    )
+  }
+}
+
+@Composable
+fun IgRepostIcon(color: Color, size: Dp = 22.dp, modifier: Modifier = Modifier) {
+  Canvas(modifier = modifier.size(size)) {
+    val w = this.size.width
+    val stroke = w * 0.082f
+    // Top-right curved arrow going down
+    val leftPath =
+      Path().apply {
+        moveTo(w * 0.24f, w * 0.62f)
+        lineTo(w * 0.24f, w * 0.32f)
+        quadraticTo(w * 0.24f, w * 0.22f, w * 0.34f, w * 0.22f)
+        lineTo(w * 0.68f, w * 0.22f)
+      }
+    drawPath(leftPath, color = color, style = Stroke(width = stroke, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    val leftHead =
+      Path().apply {
+        moveTo(w * 0.13f, w * 0.50f)
+        lineTo(w * 0.24f, w * 0.64f)
+        lineTo(w * 0.35f, w * 0.50f)
+      }
+    drawPath(leftHead, color = color, style = Stroke(width = stroke, cap = StrokeCap.Round, join = StrokeJoin.Round))
+
+    // Bottom-left curved arrow going up
+    val rightPath =
+      Path().apply {
+        moveTo(w * 0.76f, w * 0.38f)
+        lineTo(w * 0.76f, w * 0.68f)
+        quadraticTo(w * 0.76f, w * 0.78f, w * 0.66f, w * 0.78f)
+        lineTo(w * 0.32f, w * 0.78f)
+      }
+    drawPath(rightPath, color = color, style = Stroke(width = stroke, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    val rightHead =
+      Path().apply {
+        moveTo(w * 0.65f, w * 0.50f)
+        lineTo(w * 0.76f, w * 0.36f)
+        lineTo(w * 0.87f, w * 0.50f)
+      }
+    drawPath(rightHead, color = color, style = Stroke(width = stroke, cap = StrokeCap.Round, join = StrokeJoin.Round))
+  }
+}
+
+@Composable
+fun IgBoostArrowIcon(color: Color, size: Dp = 22.dp, modifier: Modifier = Modifier) {
+  Canvas(modifier = modifier.size(size)) {
+    val w = this.size.width
+    val stroke = w * 0.088f
+    val linePath =
+      Path().apply {
+        moveTo(w * 0.14f, w * 0.72f)
+        lineTo(w * 0.42f, w * 0.44f)
+        lineTo(w * 0.58f, w * 0.58f)
+        lineTo(w * 0.86f, w * 0.28f)
+      }
+    drawPath(linePath, color = color, style = Stroke(width = stroke, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    val head =
+      Path().apply {
+        moveTo(w * 0.66f, w * 0.28f)
+        lineTo(w * 0.86f, w * 0.28f)
+        lineTo(w * 0.86f, w * 0.48f)
+      }
+    drawPath(head, color = color, style = Stroke(width = stroke, cap = StrokeCap.Round, join = StrokeJoin.Round))
+  }
+}
+
+@Composable
+fun IgSkipClockIcon(color: Color, size: Dp = 22.dp, modifier: Modifier = Modifier) {
+  Canvas(modifier = modifier.size(size)) {
+    val w = this.size.width
+    val stroke = w * 0.082f
+    val rect = Rect(w * 0.16f, w * 0.16f, w * 0.84f, w * 0.84f)
+    // Solid right half, dashed left half matching Instagram Skip rate icon
+    drawArc(
+      color = color,
+      startAngle = -90f,
+      sweepAngle = 180f,
+      useCenter = false,
+      topLeft = rect.topLeft,
+      size = rect.size,
+      style = Stroke(width = stroke, cap = StrokeCap.Round),
+    )
+    for (angle in listOf(115f, 150f, 185f, 220f, 250f)) {
+      drawArc(
+        color = color,
+        startAngle = angle,
+        sweepAngle = 16f,
+        useCenter = false,
+        topLeft = rect.topLeft,
+        size = rect.size,
+        style = Stroke(width = stroke, cap = StrokeCap.Round),
+      )
+    }
+    // Clock hands
+    drawLine(color, Offset(w * 0.50f, w * 0.32f), Offset(w * 0.50f, w * 0.52f), strokeWidth = stroke, cap = StrokeCap.Round)
+    drawLine(color, Offset(w * 0.50f, w * 0.52f), Offset(w * 0.64f, w * 0.60f), strokeWidth = stroke, cap = StrokeCap.Round)
   }
 }
 

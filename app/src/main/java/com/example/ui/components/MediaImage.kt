@@ -15,8 +15,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
@@ -171,88 +173,127 @@ fun InstagramBottomBar(
   avatarPath: String,
   forceDark: Boolean = false,
   onSelectTab: (MainTab) -> Unit,
-  onAddClick: () -> Unit,
+  onMessagesOrInsightsClick: () -> Unit,
 ) {
   val igColors = LocalIgColors.current
   val bg = if (forceDark) Color.Black else igColors.background
   val contentColor = if (forceDark) Color.White else igColors.textPrimary
   val dividerColor = if (forceDark) Color(0xFF262626) else igColors.divider
 
+  val activePillColor =
+    when {
+      forceDark -> Color(0xFF1F1F23)
+      igColors.isDark -> Color(0xFF1F1F23)
+      else -> Color(0xFFF1F2F4)
+    }
+
   Box(modifier = Modifier.fillMaxWidth().background(bg).windowInsetsPadding(WindowInsets.navigationBars)) {
     HorizontalDivider(thickness = 0.5.dp, color = dividerColor, modifier = Modifier.align(Alignment.TopCenter))
     Row(
-      modifier = Modifier.fillMaxWidth().height(50.dp).padding(horizontal = 6.dp),
+      modifier = Modifier.fillMaxWidth().height(52.dp).padding(horizontal = 8.dp),
       horizontalArrangement = Arrangement.SpaceAround,
       verticalAlignment = Alignment.CenterVertically,
     ) {
-      Box(
-        modifier =
-          Modifier.minimumInteractiveComponentSize()
-            .testTag("nav_home")
-            .clickable { onSelectTab(MainTab.HOME) }
-            .padding(10.dp),
-        contentAlignment = Alignment.Center,
+      BottomNavPillSlot(
+        selected = activeTab == MainTab.HOME,
+        pillColor = activePillColor,
+        modifier = Modifier.testTag("nav_home"),
+        onClick = { onSelectTab(MainTab.HOME) },
       ) {
         IgHomeIcon(color = contentColor, filled = activeTab == MainTab.HOME, size = 24.dp)
       }
-      Box(
-        modifier =
-          Modifier.minimumInteractiveComponentSize()
-            .testTag("nav_search")
-            .clickable { onSelectTab(MainTab.SEARCH) }
-            .padding(10.dp),
-        contentAlignment = Alignment.Center,
-      ) {
-        IgSearchIcon(color = contentColor, filled = activeTab == MainTab.SEARCH, size = 24.dp)
-      }
-      Box(
-        modifier =
-          Modifier.minimumInteractiveComponentSize()
-            .testTag("nav_add")
-            .clickable(onClick = onAddClick)
-            .padding(10.dp),
-        contentAlignment = Alignment.Center,
-      ) {
-        IgCreateIcon(color = contentColor, size = 24.dp)
-      }
-      Box(
-        modifier =
-          Modifier.minimumInteractiveComponentSize()
-            .testTag("nav_reels")
-            .clickable { onSelectTab(MainTab.REELS) }
-            .padding(10.dp),
-        contentAlignment = Alignment.Center,
+      BottomNavPillSlot(
+        selected = activeTab == MainTab.REELS,
+        pillColor = activePillColor,
+        modifier = Modifier.testTag("nav_reels"),
+        onClick = { onSelectTab(MainTab.REELS) },
       ) {
         IgReelsIcon(color = contentColor, filled = activeTab == MainTab.REELS, size = 24.dp)
       }
-      Box(
-        modifier =
-          Modifier.minimumInteractiveComponentSize()
-            .testTag("nav_profile")
-            .clickable { onSelectTab(MainTab.PROFILE) }
-            .padding(8.dp),
-        contentAlignment = Alignment.Center,
+      BottomNavPillSlot(
+        selected = false,
+        pillColor = activePillColor,
+        modifier = Modifier.testTag("nav_share_insights"),
+        onClick = onMessagesOrInsightsClick,
       ) {
-        Box(
-          modifier =
-            Modifier.size(26.dp)
-              .clip(CircleShape)
-              .then(
-                if (activeTab == MainTab.PROFILE) {
-                  Modifier.border(1.8.dp, contentColor, CircleShape).padding(2.dp)
-                } else {
-                  Modifier
-                }
-              )
-              .clip(CircleShape)
-        ) {
-          MediaImage(
-            path = avatarPath,
-            contentDescription = "Profile",
-            modifier = Modifier.fillMaxSize().clip(CircleShape),
-          )
+        IgShareIcon(color = contentColor, size = 23.dp)
+      }
+      BottomNavPillSlot(
+        selected = activeTab == MainTab.SEARCH,
+        pillColor = activePillColor,
+        modifier = Modifier.testTag("nav_search"),
+        onClick = { onSelectTab(MainTab.SEARCH) },
+      ) {
+        IgSearchIcon(color = contentColor, filled = activeTab == MainTab.SEARCH, size = 24.dp)
+      }
+      BottomNavPillSlot(
+        selected = activeTab == MainTab.PROFILE,
+        pillColor = activePillColor,
+        modifier = Modifier.testTag("nav_profile"),
+        onClick = { onSelectTab(MainTab.PROFILE) },
+      ) {
+        Box(modifier = Modifier.size(28.dp)) {
+          Box(
+            modifier =
+              Modifier.size(26.dp)
+                .align(Alignment.Center)
+                .clip(CircleShape)
+                .then(
+                  if (activeTab == MainTab.PROFILE) {
+                    Modifier.border(1.6.dp, contentColor, CircleShape).padding(1.5.dp)
+                  } else {
+                    Modifier
+                  }
+                )
+                .clip(CircleShape)
+          ) {
+            MediaImage(
+              path = avatarPath,
+              contentDescription = "Profile",
+              modifier = Modifier.fillMaxSize().clip(CircleShape),
+            )
+          }
+          if (activeTab != MainTab.PROFILE) {
+            Box(
+              modifier =
+                Modifier.align(Alignment.BottomEnd)
+                  .size(7.dp)
+                  .clip(CircleShape)
+                  .background(igColors.heartRed)
+            )
+          }
         }
       }
+    }
+  }
+}
+
+@Composable
+private fun BottomNavPillSlot(
+  selected: Boolean,
+  pillColor: Color,
+  modifier: Modifier = Modifier,
+  onClick: () -> Unit,
+  content: @Composable () -> Unit,
+) {
+  Box(
+    modifier =
+      modifier
+        .minimumInteractiveComponentSize()
+        .clip(RoundedCornerShape(50))
+        .clickable(onClick = onClick)
+        .padding(horizontal = 4.dp, vertical = 4.dp),
+    contentAlignment = Alignment.Center,
+  ) {
+    Box(
+      modifier =
+        Modifier.width(56.dp)
+          .height(34.dp)
+          .clip(RoundedCornerShape(50))
+          .background(if (selected) pillColor else Color.Transparent),
+      contentAlignment = Alignment.Center,
+    ) {
+      content()
     }
   }
 }

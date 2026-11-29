@@ -34,6 +34,8 @@ enum class MainTab {
 sealed class OverlayScreen {
   data object ProfessionalDashboard : OverlayScreen()
 
+  data class ProfilePosts(val initialIndex: Int) : OverlayScreen()
+
   data class ReelInsights(val reelId: Long) : OverlayScreen()
 }
 

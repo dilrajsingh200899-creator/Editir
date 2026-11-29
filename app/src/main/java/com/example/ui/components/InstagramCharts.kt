@@ -235,10 +235,10 @@ fun ViewsOverTimeLineChart(
         for (i in 0..2) {
           val y = topPad + (usableH * i / 2f)
           drawLine(
-            color = igColors.divider,
+            color = igColors.divider.copy(alpha = 0.75f),
             start = Offset(0f, y),
             end = Offset(w, y),
-            strokeWidth = 1.dp.toPx(),
+            strokeWidth = 0.8.dp.toPx(),
           )
         }
 
@@ -249,34 +249,18 @@ fun ViewsOverTimeLineChart(
           color = igColors.mutedBaseline,
           style =
             Stroke(
-              width = 2.dp.toPx(),
+              width = 2.4.dp.toPx(),
               cap = StrokeCap.Round,
-              pathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 10f), 0f),
+              pathEffect = PathEffect.dashPathEffect(floatArrayOf(14f, 12f), 0f),
             ),
         )
 
-        // Primary curve + subtle gradient fill
+        // Clean solid magenta/pink curve matching native Instagram Insights
         val primaryPath = buildSmoothPath(pts, w, topPad, usableH)
-        val fillPath =
-          Path().apply {
-            addPath(primaryPath)
-            lineTo(w, topPad + usableH)
-            lineTo(0f, topPad + usableH)
-            close()
-          }
-        drawPath(
-          path = fillPath,
-          brush =
-            Brush.verticalGradient(
-              colors = listOf(igColors.purple.copy(alpha = 0.24f), Color.Transparent),
-              startY = topPad,
-              endY = topPad + usableH,
-            ),
-        )
         drawPath(
           path = primaryPath,
-          brush = Brush.horizontalGradient(listOf(igColors.magenta, igColors.purple, igColors.violet)),
-          style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round),
+          brush = Brush.horizontalGradient(listOf(igColors.magenta, igColors.purple)),
+          style = Stroke(width = 2.8.dp.toPx(), cap = StrokeCap.Round),
         )
 
         // Scrubbing indicator
@@ -308,28 +292,16 @@ fun ViewsOverTimeLineChart(
 
     Row(
       modifier = Modifier.fillMaxWidth(),
-      horizontalArrangement = Arrangement.spacedBy(18.dp),
+      horizontalArrangement = Arrangement.spacedBy(20.dp),
       verticalAlignment = Alignment.CenterVertically,
     ) {
       Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(
-          modifier =
-            Modifier.width(16.dp)
-              .height(3.dp)
-              .clip(RoundedCornerShape(2.dp))
-              .background(Brush.horizontalGradient(listOf(igColors.magenta, igColors.violet)))
-        )
+        Box(modifier = Modifier.size(7.dp).clip(CircleShape).background(igColors.magenta))
         Spacer(modifier = Modifier.width(6.dp))
-        Text(primaryLabel, style = MaterialTheme.typography.bodySmall, color = igColors.textPrimary)
+        Text(primaryLabel, style = MaterialTheme.typography.bodySmall, color = igColors.textSecondary)
       }
       Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(
-          modifier =
-            Modifier.width(16.dp)
-              .height(2.dp)
-              .clip(RoundedCornerShape(2.dp))
-              .background(igColors.mutedBaseline)
-        )
+        Box(modifier = Modifier.size(7.dp).clip(CircleShape).background(igColors.mutedBaseline))
         Spacer(modifier = Modifier.width(6.dp))
         Text(typicalLabel, style = MaterialTheme.typography.bodySmall, color = igColors.textSecondary)
       }
@@ -394,29 +366,13 @@ fun RetentionCurveChart(
 
         for (i in 0..2) {
           val y = topPad + (usableH * i / 2f)
-          drawLine(igColors.divider, Offset(0f, y), Offset(w, y), strokeWidth = 1.dp.toPx())
+          drawLine(igColors.divider.copy(alpha = 0.75f), Offset(0f, y), Offset(w, y), strokeWidth = 0.8.dp.toPx())
         }
 
         val path = buildSmoothPath(pts, w, topPad, usableH)
-        val fill =
-          Path().apply {
-            addPath(path)
-            lineTo(w, topPad + usableH)
-            lineTo(0f, topPad + usableH)
-            close()
-          }
-        drawPath(
-          path = fill,
-          brush =
-            Brush.verticalGradient(
-              colors = listOf(igColors.blue.copy(alpha = 0.25f), Color.Transparent),
-              startY = topPad,
-              endY = topPad + usableH,
-            ),
-        )
         drawPath(
           path = path,
-          brush = Brush.horizontalGradient(listOf(igColors.blue, igColors.violet)),
+          brush = Brush.horizontalGradient(listOf(igColors.purple, igColors.magenta)),
           style = Stroke(width = 2.8.dp.toPx(), cap = StrokeCap.Round),
         )
 
@@ -424,7 +380,7 @@ fun RetentionCurveChart(
           val x = (w / (pts.size - 1).coerceAtLeast(1)) * selectedIndex
           val y = topPad + usableH * (1f - pts[selectedIndex].coerceIn(0f, 1f))
           drawCircle(color = igColors.background, radius = 5.5.dp.toPx(), center = Offset(x, y))
-          drawCircle(color = igColors.blue, radius = 3.5.dp.toPx(), center = Offset(x, y))
+          drawCircle(color = igColors.magenta, radius = 3.5.dp.toPx(), center = Offset(x, y))
         }
       }
     }
@@ -434,11 +390,6 @@ fun RetentionCurveChart(
       horizontalArrangement = Arrangement.SpaceBetween,
     ) {
       Text("0:00", style = MaterialTheme.typography.labelSmall, color = igColors.textSecondary)
-      Text(
-        Formatters.formatDuration(durationSeconds / 2),
-        style = MaterialTheme.typography.labelSmall,
-        color = igColors.textSecondary,
-      )
       Text(
         Formatters.formatDuration(durationSeconds),
         style = MaterialTheme.typography.labelSmall,
@@ -494,47 +445,49 @@ fun HorizontalBreakdownList(
 ) {
   val igColors = LocalIgColors.current
   val total = items.sumOf { it.value.toDouble() }.toFloat().coerceAtLeast(1f)
-  val brush = barBrush ?: Brush.horizontalGradient(listOf(igColors.magenta, igColors.violet))
+  val brush = barBrush ?: Brush.horizontalGradient(listOf(igColors.purple, igColors.magenta))
 
   Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
     items.forEach { item ->
       val pct = (item.value / total * 100f).coerceIn(0f, 100f)
       val fraction by
         animateFloatAsState(
-          targetValue = (pct / 100f).coerceIn(0.02f, 1f),
+          targetValue = (pct / 100f).coerceIn(0.03f, 1f),
           animationSpec = tween(550),
           label = "bar_${item.label}",
         )
       Column(modifier = Modifier.fillMaxWidth()) {
+        Text(
+          text = item.label,
+          style = MaterialTheme.typography.bodyMedium,
+          color = igColors.textPrimary,
+        )
+        Spacer(modifier = Modifier.height(6.dp))
         Row(
           modifier = Modifier.fillMaxWidth(),
-          horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-          Text(
-            text = item.label,
-            style = MaterialTheme.typography.bodyMedium,
-            color = igColors.textPrimary,
-          )
-          Text(
-            text = Formatters.formatPercent(pct),
-            style = MaterialTheme.typography.labelLarge,
-            color = igColors.textPrimary,
-          )
-        }
-        Spacer(modifier = Modifier.height(6.dp))
-        Box(
-          modifier =
-            Modifier.fillMaxWidth()
-              .height(7.dp)
-              .clip(RoundedCornerShape(4.dp))
-              .background(igColors.surfaceElevated)
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
           Box(
             modifier =
-              Modifier.fillMaxWidth(fraction)
-                .fillMaxHeight()
+              Modifier.weight(1f)
+                .height(8.dp)
                 .clip(RoundedCornerShape(4.dp))
-                .background(brush)
+                .background(Color.Transparent)
+          ) {
+            Box(
+              modifier =
+                Modifier.fillMaxWidth(fraction)
+                  .fillMaxHeight()
+                  .clip(RoundedCornerShape(4.dp))
+                  .background(brush)
+            )
+          }
+          Text(
+            text = Formatters.formatPercent(pct),
+            style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp),
+            color = igColors.textPrimary,
+            fontWeight = FontWeight.Medium,
           )
         }
       }

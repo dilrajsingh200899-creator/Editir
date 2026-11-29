@@ -33,6 +33,30 @@ object Formatters {
     }
   }
 
+  fun formatWithOneDecimalK(value: Long): String {
+    val v = value.coerceAtLeast(0L)
+    return when {
+      v >= 1_000_000L -> String.format(Locale.US, "%.1fM", v / 1_000_000.0)
+      v >= 1_000L -> String.format(Locale.US, "%.1fK", v / 1_000.0)
+      else -> intFormat.format(v)
+    }
+  }
+
+  fun formatShortCount(value: Long): String {
+    val v = value.coerceAtLeast(0L)
+    return when {
+      v >= 1_000_000L -> {
+        val str = String.format(Locale.US, "%.1f", v / 1_000_000.0)
+        if (str.endsWith(".0")) "${str.dropLast(2)}M" else "${str}M"
+      }
+      v >= 1_000L -> {
+        val str = String.format(Locale.US, "%.1f", v / 1_000.0)
+        if (str.endsWith(".0")) "${str.dropLast(2)}K" else "${str}K"
+      }
+      else -> intFormat.format(v)
+    }
+  }
+
   fun formatDuration(seconds: Int): String {
     val s = seconds.coerceAtLeast(1)
     val mins = s / 60
