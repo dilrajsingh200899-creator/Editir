@@ -372,7 +372,7 @@ class ReelMetricsViewModel(application: Application) : AndroidViewModel(applicat
         trafficSourcesCsv = "Reels tab:61,Explore:19,Profile:9,Feed:7,Stories:4",
         topCountriesCsv = "India:56,United States:17,United Kingdom:10,UAE:9,Canada:8",
         genderMalePct = 54.0f,
-        ageGroupsCsv = "13-17:10,18-24:45,25-34:32,35-44:9,45+:4",
+        ageGroupsCsv = "13-17:7.3,18-24:25.7,25-34:49.7,35-44:10.0,45-54:5.1,55-64:1.9,65+:0.4",
         sortOrder = -1,
       )
     return autoBalanceReelFromViews(base, targetViews)

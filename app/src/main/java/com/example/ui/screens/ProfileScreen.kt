@@ -28,7 +28,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material3.HorizontalDivider
@@ -59,9 +58,11 @@ import androidx.compose.ui.unit.sp
 import com.example.data.CreatorProfileEntity
 import com.example.data.ReelInsightEntity
 import com.example.ui.components.IgBoostArrowIcon
+import com.example.ui.components.IgChevronDownIcon
 import com.example.ui.components.IgEyeViewIcon
 import com.example.ui.components.IgGridIcon
 import com.example.ui.components.IgMenuHamburgerIcon
+import com.example.ui.components.IgPlusIcon
 import com.example.ui.components.IgReelsIcon
 import com.example.ui.components.IgTaggedIcon
 import com.example.ui.components.IgThreadsIcon
@@ -108,12 +109,7 @@ fun ProfileScreen(
             .padding(10.dp),
         contentAlignment = Alignment.Center,
       ) {
-        Icon(
-          imageVector = Icons.Default.Add,
-          contentDescription = "Create reel",
-          tint = igColors.textPrimary,
-          modifier = Modifier.size(27.dp),
-        )
+        IgPlusIcon(color = igColors.textPrimary, size = 25.dp)
       }
 
       Row(
@@ -140,12 +136,7 @@ fun ProfileScreen(
           VerifiedBadge(size = 15.dp)
         }
         Spacer(modifier = Modifier.width(3.dp))
-        Icon(
-          imageVector = Icons.Default.KeyboardArrowDown,
-          contentDescription = "Switch account",
-          tint = igColors.textPrimary,
-          modifier = Modifier.size(18.dp),
-        )
+        IgChevronDownIcon(color = igColors.textPrimary, size = 15.dp)
       }
 
       Row(

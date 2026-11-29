@@ -30,10 +30,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.VolumeOff
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.MusicNote
-import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.PersonAdd
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -68,6 +65,9 @@ import com.example.data.ReelInsightEntity
 import com.example.ui.components.IgBookmarkIcon
 import com.example.ui.components.IgCommentIcon
 import com.example.ui.components.IgEyeViewIcon
+import com.example.ui.components.IgHeartIcon
+import com.example.ui.components.IgMusicNoteIcon
+import com.example.ui.components.IgPlusIcon
 import com.example.ui.components.IgRepostIcon
 import com.example.ui.components.IgShareIcon
 import com.example.ui.components.MediaImage
@@ -108,17 +108,16 @@ fun HomeFeedScreen(
     Box(
       modifier = Modifier.fillMaxWidth().height(50.dp).padding(horizontal = 8.dp),
     ) {
-      Icon(
-        imageVector = Icons.Default.Add,
-        contentDescription = "Create reel",
-        tint = igColors.textPrimary,
+      Box(
         modifier =
           Modifier.align(Alignment.CenterStart)
             .minimumInteractiveComponentSize()
             .clickable(onClick = onAddReel)
-            .padding(10.dp)
-            .size(26.dp),
-      )
+            .padding(10.dp),
+        contentAlignment = Alignment.Center,
+      ) {
+        IgPlusIcon(color = igColors.textPrimary, size = 25.dp)
+      }
 
       Row(
         modifier =
@@ -146,11 +145,10 @@ fun HomeFeedScreen(
             .padding(10.dp),
         contentAlignment = Alignment.Center,
       ) {
-        Icon(
-          imageVector = Icons.Outlined.FavoriteBorder,
-          contentDescription = "Activity & Insights",
-          tint = igColors.textPrimary,
-          modifier = Modifier.size(24.dp),
+        IgHeartIcon(
+          color = igColors.textPrimary,
+          filled = false,
+          size = 24.dp,
         )
         Box(
           modifier =
@@ -308,12 +306,7 @@ fun InstagramPostCard(
             }
           }
           Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-              imageVector = Icons.Default.MusicNote,
-              contentDescription = null,
-              tint = igColors.textPrimary,
-              modifier = Modifier.size(12.dp),
-            )
+            IgMusicNoteIcon(color = igColors.textPrimary, size = 12.dp)
             Spacer(modifier = Modifier.width(3.dp))
             Text(
               text = formattedAudio,
@@ -428,11 +421,10 @@ fun InstagramPostCard(
           verticalAlignment = Alignment.CenterVertically,
           modifier = Modifier.clickable { isLiked = !isLiked },
         ) {
-          Icon(
-            imageVector = if (isLiked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-            contentDescription = "Like",
-            tint = if (isLiked) igColors.heartRed else igColors.textPrimary,
-            modifier = Modifier.size(24.dp),
+          IgHeartIcon(
+            color = if (isLiked) igColors.heartRed else igColors.textPrimary,
+            filled = isLiked,
+            size = 23.dp,
           )
           if (totalLikes > 0) {
             Spacer(modifier = Modifier.width(5.dp))

@@ -24,11 +24,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForwardIos
-import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.outlined.BarChart
-import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -50,6 +47,8 @@ import androidx.compose.ui.unit.dp
 import com.example.data.CreatorProfileEntity
 import com.example.data.ReelInsightEntity
 import com.example.ui.components.IgCommentIcon
+import com.example.ui.components.IgHeartIcon
+import com.example.ui.components.IgMusicNoteIcon
 import com.example.ui.components.IgShareIcon
 import com.example.ui.components.MediaImage
 import com.example.ui.components.VerifiedBadge
@@ -141,16 +140,19 @@ private fun ReelFullscreenItem(
       verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
       Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Icon(
-          imageVector = if (liked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-          contentDescription = "Like reel",
-          tint = if (liked) igColors.heartRed else Color.White,
+        Box(
           modifier =
             Modifier.minimumInteractiveComponentSize()
               .clickable { liked = !liked }
-              .padding(6.dp)
-              .size(27.dp),
-        )
+              .padding(6.dp),
+          contentAlignment = Alignment.Center,
+        ) {
+          IgHeartIcon(
+            color = if (liked) igColors.heartRed else Color.White,
+            filled = liked,
+            size = 26.dp,
+          )
+        }
         Text(
           text = Formatters.formatCompact(reel.likesCount + if (liked) 1 else 0),
           style = MaterialTheme.typography.labelMedium,
@@ -233,12 +235,7 @@ private fun ReelFullscreenItem(
       )
       Spacer(modifier = Modifier.height(8.dp))
       Row(verticalAlignment = Alignment.CenterVertically) {
-        Icon(
-          imageVector = Icons.Default.MusicNote,
-          contentDescription = null,
-          tint = Color.White,
-          modifier = Modifier.size(14.dp),
-        )
+        IgMusicNoteIcon(color = Color.White, size = 13.dp)
         Spacer(modifier = Modifier.width(4.dp))
         Text(
           text = reel.audioLabel,

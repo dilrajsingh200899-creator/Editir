@@ -21,9 +21,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
@@ -36,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.CreatorProfileEntity
 import com.example.data.ReelInsightEntity
+import com.example.ui.components.IgBackArrowIcon
 import com.example.ui.theme.LocalIgColors
 
 @Composable
@@ -74,12 +72,7 @@ fun ProfilePostsScreen(
             .padding(10.dp),
         contentAlignment = Alignment.Center,
       ) {
-        Icon(
-          imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-          contentDescription = "Back",
-          tint = igColors.textPrimary,
-          modifier = Modifier.size(24.dp),
-        )
+        IgBackArrowIcon(color = igColors.textPrimary, size = 23.dp)
       }
       Spacer(modifier = Modifier.width(12.dp))
       Text(

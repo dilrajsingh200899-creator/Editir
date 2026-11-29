@@ -129,7 +129,7 @@ object SampleDataFactory {
         trafficSourcesCsv = "Reels tab:50,Explore:10,Profile:30,Feed:10,Stories:0",
         topCountriesCsv = "United States:55,India:25,United Kingdom:10,Canada:6,Australia:4",
         genderMalePct = 68.0f,
-        ageGroupsCsv = "13-17:8,18-24:46,25-34:32,35-44:10,45+:4",
+        ageGroupsCsv = "13-17:7.3,18-24:25.7,25-34:49.7,35-44:10.0,45-54:5.1,55-64:1.9,65+:0.4",
         sortOrder = 0,
       ),
       ReelInsightEntity(
@@ -160,7 +160,7 @@ object SampleDataFactory {
         trafficSourcesCsv = "Reels tab:45,Explore:15,Profile:25,Feed:15,Stories:0",
         topCountriesCsv = "United States:58,India:22,Canada:9,United Kingdom:7,Australia:4",
         genderMalePct = 71.0f,
-        ageGroupsCsv = "13-17:9,18-24:45,25-34:33,35-44:9,45+:4",
+        ageGroupsCsv = "13-17:8.0,18-24:28.0,25-34:46.0,35-44:11.0,45-54:4.8,55-64:1.7,65+:0.5",
         sortOrder = 1,
       ),
       ReelInsightEntity(
@@ -191,7 +191,7 @@ object SampleDataFactory {
         trafficSourcesCsv = "Reels tab:66,Explore:19,Profile:7,Feed:5,Stories:3",
         topCountriesCsv = "United States:62,Canada:14,United Kingdom:10,India:8,Australia:6",
         genderMalePct = 64.0f,
-        ageGroupsCsv = "13-17:10,18-24:48,25-34:30,35-44:8,45+:4",
+        ageGroupsCsv = "13-17:7.3,18-24:25.7,25-34:49.7,35-44:10.0,45-54:5.1,55-64:1.9,65+:0.4",
         sortOrder = 2,
       ),
       ReelInsightEntity(
@@ -222,7 +222,7 @@ object SampleDataFactory {
         trafficSourcesCsv = "Reels tab:55,Explore:18,Profile:15,Feed:9,Stories:3",
         topCountriesCsv = "United States:56,India:20,United Kingdom:11,Canada:8,UAE:5",
         genderMalePct = 72.0f,
-        ageGroupsCsv = "13-17:6,18-24:41,25-34:38,35-44:11,45+:4",
+        ageGroupsCsv = "13-17:6.0,18-24:29.0,25-34:47.0,35-44:11.0,45-54:4.9,55-64:1.6,65+:0.5",
         sortOrder = 3,
       ),
       ReelInsightEntity(
@@ -253,7 +253,7 @@ object SampleDataFactory {
         trafficSourcesCsv = "Reels tab:61,Explore:20,Profile:9,Feed:7,Stories:3",
         topCountriesCsv = "United States:64,Canada:13,United Kingdom:10,India:8,Australia:5",
         genderMalePct = 61.0f,
-        ageGroupsCsv = "13-17:11,18-24:47,25-34:30,35-44:8,45+:4",
+        ageGroupsCsv = "13-17:8.2,18-24:31.5,25-34:43.8,35-44:10.2,45-54:4.2,55-64:1.6,65+:0.5",
         sortOrder = 4,
       ),
       ReelInsightEntity(
@@ -284,7 +284,7 @@ object SampleDataFactory {
         trafficSourcesCsv = "Reels tab:68,Explore:18,Profile:6,Feed:5,Stories:3",
         topCountriesCsv = "United States:65,Canada:13,United Kingdom:9,India:8,Australia:5",
         genderMalePct = 63.0f,
-        ageGroupsCsv = "13-17:11,18-24:48,25-34:29,35-44:8,45+:4",
+        ageGroupsCsv = "13-17:7.5,18-24:27.0,25-34:48.5,35-44:10.0,45-54:4.8,55-64:1.8,65+:0.4",
         sortOrder = 5,
       ),
     )

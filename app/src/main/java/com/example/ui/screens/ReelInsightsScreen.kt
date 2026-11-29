@@ -26,12 +26,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -56,9 +53,12 @@ import com.example.data.ReelInsightEntity
 import com.example.ui.ReelEditorTab
 import com.example.ui.components.DonutSplitChart
 import com.example.ui.components.HorizontalBreakdownList
+import com.example.ui.components.IgBackArrowIcon
 import com.example.ui.components.IgBookmarkIcon
 import com.example.ui.components.IgBoostArrowIcon
 import com.example.ui.components.IgCommentIcon
+import com.example.ui.components.IgHeartIcon
+import com.example.ui.components.IgInfoIcon
 import com.example.ui.components.IgRepostIcon
 import com.example.ui.components.IgShareIcon
 import com.example.ui.components.IgSkipClockIcon
@@ -129,17 +129,16 @@ fun ReelInsightsScreen(
       horizontalArrangement = Arrangement.SpaceBetween,
     ) {
       Row(verticalAlignment = Alignment.CenterVertically) {
-        Icon(
-          imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-          contentDescription = "Back",
-          tint = igColors.textPrimary,
+        Box(
           modifier =
             Modifier.minimumInteractiveComponentSize()
               .testTag("reel_insights_back")
               .clickable(onClick = onBack)
-              .padding(10.dp)
-              .size(23.dp),
-        )
+              .padding(10.dp),
+          contentAlignment = Alignment.Center,
+        ) {
+          IgBackArrowIcon(color = igColors.textPrimary, size = 23.dp)
+        }
         Spacer(modifier = Modifier.width(6.dp))
         Text(
           text = "Reel insights",
@@ -210,12 +209,7 @@ fun ReelInsightsScreen(
             horizontalArrangement = Arrangement.SpaceEvenly,
           ) {
             HeroCountSlot(value = Formatters.formatCompact(reel.likesCount)) {
-              Icon(
-                imageVector = Icons.Default.FavoriteBorder,
-                contentDescription = "Likes",
-                tint = igColors.textPrimary,
-                modifier = Modifier.size(22.dp),
-              )
+              IgHeartIcon(color = igColors.textPrimary, filled = false, size = 22.dp)
             }
             HeroCountSlot(value = Formatters.formatCompact(reel.commentsCount)) {
               IgCommentIcon(color = igColors.textPrimary, size = 21.dp)
@@ -413,12 +407,7 @@ fun ReelInsightsScreen(
                 statusLabel = if (likeRate >= 5.0f) "Higher" else "Typical",
                 isPositive = likeRate >= 5.0f,
               ) {
-                Icon(
-                  imageVector = Icons.Default.FavoriteBorder,
-                  contentDescription = null,
-                  tint = igColors.textPrimary,
-                  modifier = Modifier.size(21.dp),
-                )
+                IgHeartIcon(color = igColors.textPrimary, filled = false, size = 21.dp)
               }
               ImpactRateRow(
                 label = "Save rate",
@@ -553,8 +542,16 @@ fun ReelInsightsScreen(
         }
 
         1 -> {
-          // ENGAGEMENT TAB
+          // ENGAGEMENT TAB matching 2026 Instagram screenshot
           item {
+            val likeTimingPts =
+              remember(retentionPts, reel.likesCount) {
+                if (reel.likesCount <= 2L) {
+                  listOf(1.0f, 0.02f, 0.02f, 0.02f, 0.02f, 0.02f, 0.02f, 0.02f, 0.02f, 0.02f)
+                } else {
+                  retentionPts
+                }
+              }
             Column(
               modifier =
                 Modifier.fillMaxWidth()
@@ -564,53 +561,66 @@ fun ReelInsightsScreen(
                   )
                   .padding(horizontal = 16.dp, vertical = 18.dp)
             ) {
-              Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-              ) {
-                SectionHeaderWithInfo(title = "Interactions")
-                Text(
-                  text = Formatters.formatExact(reel.accountsEngaged),
-                  style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp),
-                  color = igColors.textPrimary,
-                  fontWeight = FontWeight.Bold,
-                )
-              }
-              Spacer(modifier = Modifier.height(14.dp))
-              InsightBreakdownRow("Likes", Formatters.formatExact(reel.likesCount))
-              Spacer(modifier = Modifier.height(10.dp))
-              InsightBreakdownRow("Saves", Formatters.formatExact(reel.savesCount))
-              Spacer(modifier = Modifier.height(10.dp))
-              InsightBreakdownRow("Shares", Formatters.formatExact(reel.sharesCount))
-              Spacer(modifier = Modifier.height(10.dp))
-              InsightBreakdownRow("Comments", Formatters.formatExact(reel.commentsCount))
-              Spacer(modifier = Modifier.height(10.dp))
-              InsightBreakdownRow("Reposts", Formatters.formatExact(repostsDisplayCount))
-
+              InsightBreakdownRow("Comments", Formatters.formatExact(reel.commentsCount), isLarge = true)
               Spacer(modifier = Modifier.height(18.dp))
-              HorizontalDivider(thickness = 0.5.dp, color = igColors.divider)
-              Spacer(modifier = Modifier.height(16.dp))
+              InsightBreakdownRow("Reposts", Formatters.formatExact(repostsDisplayCount), isLarge = true)
+              Spacer(modifier = Modifier.height(18.dp))
+              InsightBreakdownRow("Shares", Formatters.formatExact(reel.sharesCount), isLarge = true)
+              Spacer(modifier = Modifier.height(18.dp))
+              InsightBreakdownRow("Saves", Formatters.formatExact(reel.savesCount), isLarge = true)
 
-              SectionHeaderWithInfo(title = "Playback & watch time")
-              Spacer(modifier = Modifier.height(12.dp))
-              InsightBreakdownRow("Initial plays", Formatters.formatExact(reel.initialPlaysCount))
-              Spacer(modifier = Modifier.height(10.dp))
-              InsightBreakdownRow("Replays", Formatters.formatExact(reel.replaysCount))
-              Spacer(modifier = Modifier.height(10.dp))
-              InsightBreakdownRow("Watch time", Formatters.formatWatchTime(reel.watchTimeSeconds))
-              Spacer(modifier = Modifier.height(10.dp))
-              InsightBreakdownRow(
-                "Average watch time",
-                Formatters.formatAvgWatchTime(reel.avgWatchTimeSeconds),
+              Spacer(modifier = Modifier.height(26.dp))
+
+              SectionHeaderWithInfo(title = "When people liked your reel")
+              Spacer(modifier = Modifier.height(18.dp))
+              Box(
+                modifier =
+                  Modifier.align(Alignment.CenterHorizontally)
+                    .width(96.dp)
+                    .height(114.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .clickable { onEditReel(ReelEditorTab.MEDIA) },
+                contentAlignment = Alignment.Center,
+              ) {
+                MediaImage(
+                  path = reel.thumbnailPath,
+                  contentDescription = reel.title,
+                  modifier = Modifier.fillMaxSize(),
+                )
+                Box(
+                  modifier =
+                    Modifier.size(34.dp)
+                      .clip(CircleShape)
+                      .background(Color.Black.copy(alpha = 0.35f)),
+                  contentAlignment = Alignment.Center,
+                ) {
+                  Icon(
+                    imageVector = Icons.Default.PlayArrow,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(22.dp),
+                  )
+                }
+              }
+
+              Spacer(modifier = Modifier.height(22.dp))
+
+              RetentionCurveChart(
+                retentionPoints = likeTimingPts,
+                durationSeconds = reel.durationSeconds,
+                tooltipSuffix = "of likes",
               )
 
-              Spacer(modifier = Modifier.height(18.dp))
+              Spacer(modifier = Modifier.height(26.dp))
               HorizontalDivider(thickness = 0.5.dp, color = igColors.divider)
-              Spacer(modifier = Modifier.height(16.dp))
+              Spacer(modifier = Modifier.height(18.dp))
 
-              SectionHeaderWithInfo(title = "Profile activity")
+              SectionHeaderWithInfo(title = "Interactions & profile activity")
               Spacer(modifier = Modifier.height(12.dp))
+              InsightBreakdownRow("Likes", Formatters.formatExact(reel.likesCount))
+              Spacer(modifier = Modifier.height(10.dp))
+              InsightBreakdownRow("Accounts engaged", Formatters.formatExact(reel.accountsEngaged))
+              Spacer(modifier = Modifier.height(10.dp))
               InsightBreakdownRow("Profile visits", Formatters.formatExact(reel.profileVisits))
               Spacer(modifier = Modifier.height(10.dp))
               InsightBreakdownRow("Follows", Formatters.formatExact(reel.followsFromReel))
@@ -619,8 +629,13 @@ fun ReelInsightsScreen(
         }
 
         else -> {
-          // AUDIENCE TAB
+          // AUDIENCE TAB matching 2026 Instagram screenshots
           item {
+            val followerSplitItems =
+              listOf(
+                LabelValue("Followers", followersPct),
+                LabelValue("Non-followers", reel.nonFollowersPct),
+              )
             Column(
               modifier =
                 Modifier.fillMaxWidth()
@@ -630,61 +645,57 @@ fun ReelInsightsScreen(
                   )
                   .padding(horizontal = 16.dp, vertical = 18.dp)
             ) {
-              SectionHeaderWithInfo(title = "Views by follower status")
+              SectionHeaderWithInfo(title = "Who viewed your reel")
               Spacer(modifier = Modifier.height(16.dp))
-              DonutSplitChart(
-                centerValue = Formatters.formatCompact(reel.viewsCount),
-                centerLabel = "Views",
-                followersPct = followersPct,
-                nonFollowersPct = reel.nonFollowersPct,
+              HorizontalBreakdownList(
+                items = followerSplitItems,
+                perItemColors = listOf(igColors.magenta, igColors.violet),
               )
 
-              Spacer(modifier = Modifier.height(22.dp))
-              HorizontalDivider(thickness = 0.5.dp, color = igColors.divider)
-              Spacer(modifier = Modifier.height(18.dp))
+              Spacer(modifier = Modifier.height(24.dp))
 
-              SectionHeaderWithInfo(title = "Audience")
-              Spacer(modifier = Modifier.height(12.dp))
+              SectionHeaderWithInfo(title = "Audience details")
+              Spacer(modifier = Modifier.height(14.dp))
               Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("Top countries", "Age range", "Gender").forEachIndexed { idx, label ->
+                listOf("Age", "Country", "Gender").forEachIndexed { idx, label ->
                   val selected = audienceSubTab == idx
                   Box(
                     modifier =
-                      Modifier.clip(RoundedCornerShape(20.dp))
+                      Modifier.clip(RoundedCornerShape(50))
                         .background(if (selected) igColors.surfaceElevated else igColors.background)
                         .border(
                           width = if (selected) 0.dp else 1.dp,
                           color = if (selected) Color.Transparent else igColors.divider,
-                          shape = RoundedCornerShape(20.dp),
+                          shape = RoundedCornerShape(50),
                         )
                         .clickable { audienceSubTab = idx }
-                        .padding(horizontal = 14.dp, vertical = 7.dp)
+                        .padding(horizontal = 18.dp, vertical = 9.dp)
                   ) {
                     Text(
                       text = label,
-                      style = MaterialTheme.typography.labelMedium,
+                      style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp),
                       color = igColors.textPrimary,
-                      fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                      fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
                     )
                   }
                 }
               }
-              Spacer(modifier = Modifier.height(16.dp))
+              Spacer(modifier = Modifier.height(18.dp))
               when (audienceSubTab) {
                 0 ->
                   HorizontalBreakdownList(
-                    items = countries,
-                    barBrush = Brush.horizontalGradient(listOf(igColors.purple, igColors.magenta)),
+                    items = ageGroups,
+                    perItemColors = List(ageGroups.size) { igColors.magenta },
                   )
                 1 ->
                   HorizontalBreakdownList(
-                    items = ageGroups,
-                    barBrush = Brush.horizontalGradient(listOf(igColors.purple, igColors.magenta)),
+                    items = countries,
+                    perItemColors = List(countries.size) { igColors.magenta },
                   )
                 else ->
                   HorizontalBreakdownList(
                     items = genderItems,
-                    barBrush = Brush.horizontalGradient(listOf(igColors.purple, igColors.magenta)),
+                    perItemColors = listOf(igColors.magenta, igColors.violet),
                   )
               }
             }
@@ -721,12 +732,7 @@ private fun SectionHeaderWithInfo(title: String) {
       fontWeight = FontWeight.Bold,
     )
     Spacer(modifier = Modifier.width(7.dp))
-    Icon(
-      imageVector = Icons.Outlined.Info,
-      contentDescription = null,
-      tint = igColors.textPrimary,
-      modifier = Modifier.size(16.dp),
-    )
+    IgInfoIcon(color = igColors.textPrimary, size = 16.dp)
   }
 }
 

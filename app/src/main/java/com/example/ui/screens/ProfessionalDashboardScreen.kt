@@ -27,10 +27,8 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForwardIos
 import androidx.compose.material.icons.filled.MoreHoriz
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -53,7 +51,9 @@ import com.example.data.ReelInsightEntity
 import com.example.ui.DashboardTimeframe
 import com.example.ui.components.DonutSplitChart
 import com.example.ui.components.FollowerGrowthBarChart
+import com.example.ui.components.IgBackArrowIcon
 import com.example.ui.components.IgEyeViewIcon
+import com.example.ui.components.IgInfoIcon
 import com.example.ui.components.MediaImage
 import com.example.ui.components.ViewsOverTimeLineChart
 import com.example.ui.theme.LocalIgColors
@@ -98,17 +98,16 @@ fun ProfessionalDashboardScreen(
       horizontalArrangement = Arrangement.SpaceBetween,
     ) {
       Row(verticalAlignment = Alignment.CenterVertically) {
-        Icon(
-          imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-          contentDescription = "Back",
-          tint = igColors.textPrimary,
+        Box(
           modifier =
             Modifier.minimumInteractiveComponentSize()
               .testTag("dashboard_back")
               .clickable(onClick = onBack)
-              .padding(10.dp)
-              .size(23.dp),
-        )
+              .padding(10.dp),
+          contentAlignment = Alignment.Center,
+        ) {
+          IgBackArrowIcon(color = igColors.textPrimary, size = 23.dp)
+        }
         Spacer(modifier = Modifier.width(6.dp))
         Text(
           text = "Insights",
@@ -180,12 +179,7 @@ fun ProfessionalDashboardScreen(
               color = igColors.textPrimary,
               fontWeight = FontWeight.Bold,
             )
-            Icon(
-              imageVector = Icons.Outlined.Info,
-              contentDescription = null,
-              tint = igColors.textSecondary,
-              modifier = Modifier.size(18.dp),
-            )
+            IgInfoIcon(color = igColors.textSecondary, size = 17.dp)
           }
           Spacer(modifier = Modifier.height(10.dp))
 
@@ -232,12 +226,7 @@ fun ProfessionalDashboardScreen(
               fontWeight = FontWeight.Bold,
             )
             Spacer(modifier = Modifier.width(6.dp))
-            Icon(
-              imageVector = Icons.Outlined.Info,
-              contentDescription = null,
-              tint = igColors.textSecondary,
-              modifier = Modifier.size(16.dp),
-            )
+            IgInfoIcon(color = igColors.textSecondary, size = 16.dp)
           }
           Spacer(modifier = Modifier.height(14.dp))
           DonutSplitChart(

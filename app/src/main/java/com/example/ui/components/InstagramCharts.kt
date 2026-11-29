@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -43,6 +44,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.LabelValue
@@ -314,6 +316,7 @@ fun RetentionCurveChart(
   retentionPoints: List<Float>,
   durationSeconds: Int,
   modifier: Modifier = Modifier,
+  tooltipSuffix: String = "still watching",
 ) {
   val igColors = LocalIgColors.current
   val pts = if (retentionPoints.size >= 2) retentionPoints else listOf(1.0f, 0.8f, 0.6f, 0.45f)
@@ -324,7 +327,7 @@ fun RetentionCurveChart(
       val sec = ((durationSeconds.toFloat() * selectedIndex) / (pts.lastIndex.coerceAtLeast(1))).roundToInt()
       val pct = (pts[selectedIndex] * 100f).roundToInt()
       Text(
-        text = "${Formatters.formatDuration(sec)} • $pct% still watching",
+        text = "${Formatters.formatDuration(sec)} \u2022 $pct% $tooltipSuffix",
         style = MaterialTheme.typography.labelLarge,
         color = igColors.blue,
         modifier = Modifier.padding(bottom = 6.dp),
@@ -441,25 +444,28 @@ fun FollowerGrowthBarChart(values: List<Float>, modifier: Modifier = Modifier) {
 fun HorizontalBreakdownList(
   items: List<LabelValue>,
   barBrush: Brush? = null,
+  perItemColors: List<Color>? = null,
   modifier: Modifier = Modifier,
 ) {
   val igColors = LocalIgColors.current
   val total = items.sumOf { it.value.toDouble() }.toFloat().coerceAtLeast(1f)
-  val brush = barBrush ?: Brush.horizontalGradient(listOf(igColors.purple, igColors.magenta))
+  val defaultBrush = barBrush ?: Brush.horizontalGradient(listOf(igColors.magenta, igColors.magenta))
+  val trackColor = if (igColors.isDark) igColors.surfaceElevated else Color(0xFFF0F1F4)
 
-  Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-    items.forEach { item ->
+  Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    items.forEachIndexed { idx, item ->
       val pct = (item.value / total * 100f).coerceIn(0f, 100f)
       val fraction by
         animateFloatAsState(
-          targetValue = (pct / 100f).coerceIn(0.03f, 1f),
+          targetValue = (pct / 100f).coerceIn(0.01f, 1f),
           animationSpec = tween(550),
           label = "bar_${item.label}",
         )
+      val itemColor = perItemColors?.getOrNull(idx)
       Column(modifier = Modifier.fillMaxWidth()) {
         Text(
           text = item.label,
-          style = MaterialTheme.typography.bodyMedium,
+          style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.5.sp),
           color = igColors.textPrimary,
         )
         Spacer(modifier = Modifier.height(6.dp))
@@ -473,21 +479,29 @@ fun HorizontalBreakdownList(
               Modifier.weight(1f)
                 .height(8.dp)
                 .clip(RoundedCornerShape(4.dp))
-                .background(Color.Transparent)
+                .background(trackColor)
           ) {
             Box(
               modifier =
                 Modifier.fillMaxWidth(fraction)
                   .fillMaxHeight()
                   .clip(RoundedCornerShape(4.dp))
-                  .background(brush)
+                  .then(
+                    if (itemColor != null) {
+                      Modifier.background(itemColor)
+                    } else {
+                      Modifier.background(defaultBrush)
+                    }
+                  )
             )
           }
           Text(
             text = Formatters.formatPercent(pct),
-            style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp),
+            style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.5.sp),
             color = igColors.textPrimary,
             fontWeight = FontWeight.Medium,
+            textAlign = TextAlign.End,
+            modifier = Modifier.widthIn(min = 52.dp),
           )
         }
       }
