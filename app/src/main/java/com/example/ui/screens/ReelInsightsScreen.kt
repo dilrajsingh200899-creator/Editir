@@ -352,15 +352,24 @@ fun ReelInsightsScreen(
                 }
               }
               Spacer(modifier = Modifier.height(16.dp))
+              val xAxisLabels =
+                remember(reel.viewsXAxisLabelsCsv) {
+                  val parts = reel.viewsXAxisLabelsCsv.split(",").map { it.trim() }
+                  Triple(
+                    parts.getOrElse(0) { "0" }.ifEmpty { "0" },
+                    parts.getOrElse(1) { "3h" }.ifEmpty { "3h" },
+                    parts.getOrElse(2) { "6h" }.ifEmpty { "6h" },
+                  )
+                }
               ViewsOverTimeLineChart(
                 primaryPoints = viewsPts,
                 typicalPoints = typicalPts,
                 maxTotalValue = scaledChartMax,
                 primaryLabel = "This reel",
                 typicalLabel = "Your typical reel",
-                xStartLabel = "0",
-                xMidLabel = "3h",
-                xEndLabel = "6h",
+                xStartLabel = xAxisLabels.first,
+                xMidLabel = xAxisLabels.second,
+                xEndLabel = xAxisLabels.third,
               )
             }
           }
@@ -468,6 +477,8 @@ fun ReelInsightsScreen(
               RetentionCurveChart(
                 retentionPoints = retentionPts,
                 durationSeconds = reel.durationSeconds,
+                useLinearCurve = true,
+                solidLineColor = igColors.magenta,
               )
             }
           }
@@ -486,7 +497,7 @@ fun ReelInsightsScreen(
               Spacer(modifier = Modifier.height(14.dp))
               HorizontalBreakdownList(
                 items = trafficSources,
-                barBrush = Brush.horizontalGradient(listOf(igColors.purple, igColors.magenta)),
+                perItemColors = List(trafficSources.size) { igColors.magenta },
               )
             }
           }
@@ -531,10 +542,7 @@ fun ReelInsightsScreen(
         1 -> {
           // ENGAGEMENT TAB matching 2026 Instagram screenshots (Actions after viewing -> Interactions -> When people liked your reel)
           item {
-            val likeTimingPts =
-              remember(reel.id) {
-                List(21) { idx -> if (idx == 0) 1.0f else 0.0f }
-              }
+            val likeTimingPts = Formatters.parseFloatList(reel.likeTimingCurveCsv, 21)
             Column(
               modifier =
                 Modifier.fillMaxWidth()
@@ -566,34 +574,43 @@ fun ReelInsightsScreen(
 
               Spacer(modifier = Modifier.height(28.dp))
 
-              SectionHeaderWithInfo(title = "When people liked your reel")
-              Spacer(modifier = Modifier.height(18.dp))
-              Box(
+              Column(
                 modifier =
-                  Modifier.align(Alignment.CenterHorizontally)
-                    .width(96.dp)
-                    .height(114.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .clickable { onEditReel(ReelEditorTab.MEDIA) },
-                contentAlignment = Alignment.Center,
+                  Modifier.fillMaxWidth()
+                    .combinedClickable(
+                      onClick = {},
+                      onLongClick = { onEditReel(ReelEditorTab.GRAPHS) },
+                    )
               ) {
-                MediaImage(
-                  path = reel.thumbnailPath,
-                  contentDescription = reel.title,
-                  modifier = Modifier.fillMaxSize(),
+                SectionHeaderWithInfo(title = "When people liked your reel")
+                Spacer(modifier = Modifier.height(18.dp))
+                Box(
+                  modifier =
+                    Modifier.align(Alignment.CenterHorizontally)
+                      .width(96.dp)
+                      .height(114.dp)
+                      .clip(RoundedCornerShape(10.dp))
+                      .clickable { onEditReel(ReelEditorTab.MEDIA) },
+                  contentAlignment = Alignment.Center,
+                ) {
+                  MediaImage(
+                    path = reel.thumbnailPath,
+                    contentDescription = reel.title,
+                    modifier = Modifier.fillMaxSize(),
+                  )
+                  IgPlayOutlineIcon(color = Color.White, size = 28.dp)
+                }
+
+                Spacer(modifier = Modifier.height(22.dp))
+
+                RetentionCurveChart(
+                  retentionPoints = likeTimingPts,
+                  durationSeconds = reel.durationSeconds,
+                  tooltipSuffix = "of likes",
+                  useLinearCurve = true,
+                  solidLineColor = igColors.magenta,
                 )
-                IgPlayOutlineIcon(color = Color.White, size = 28.dp)
               }
-
-              Spacer(modifier = Modifier.height(22.dp))
-
-              RetentionCurveChart(
-                retentionPoints = likeTimingPts,
-                durationSeconds = reel.durationSeconds,
-                tooltipSuffix = "of likes",
-                useLinearCurve = true,
-                solidLineColor = igColors.magenta,
-              )
             }
           }
         }

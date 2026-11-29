@@ -94,13 +94,13 @@ object Formatters {
 
   fun parseFloatList(csv: String, fallbackSize: Int = 10): List<Float> {
     val parsed =
-      csv.split(",").mapNotNull { it.trim().toFloatOrNull()?.coerceIn(0.02f, 1.0f) }
+      csv.split(",").mapNotNull { it.trim().toFloatOrNull()?.coerceIn(0.0f, 1.0f) }
     if (parsed.size >= 4) return parsed
     return List(fallbackSize) { idx -> 0.15f + (idx.toFloat() / (fallbackSize - 1)) * 0.85f }
   }
 
   fun encodeFloatList(values: List<Float>): String =
-    values.joinToString(",") { String.format(Locale.US, "%.3f", it.coerceIn(0.02f, 1.0f)) }
+    values.joinToString(",") { String.format(Locale.US, "%.3f", it.coerceIn(0.0f, 1.0f)) }
 
   fun parseLabelValues(csv: String): List<LabelValue> {
     return csv.split(",").mapNotNull { entry ->

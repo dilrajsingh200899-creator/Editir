@@ -104,6 +104,20 @@ fun EditReelInsightsSheet(
     remember(reel) { mutableStateOf(Formatters.parseFloatList(reel.typicalTrendCsv, 10)) }
   var retentionPoints by
     remember(reel) { mutableStateOf(Formatters.parseFloatList(reel.retentionCurveCsv, 10)) }
+  var likeTimingPoints by
+    remember(reel) { mutableStateOf(Formatters.parseFloatList(reel.likeTimingCurveCsv, 21)) }
+  val initialXLabels =
+    remember(reel) {
+      val parts = reel.viewsXAxisLabelsCsv.split(",").map { it.trim() }
+      Triple(
+        parts.getOrElse(0) { "0" }.ifEmpty { "0" },
+        parts.getOrElse(1) { "3h" }.ifEmpty { "3h" },
+        parts.getOrElse(2) { "6h" }.ifEmpty { "6h" },
+      )
+    }
+  var xStartLabel by remember(reel) { mutableStateOf(initialXLabels.first) }
+  var xMidLabel by remember(reel) { mutableStateOf(initialXLabels.second) }
+  var xEndLabel by remember(reel) { mutableStateOf(initialXLabels.third) }
 
   val initialTraffic = remember(reel) { Formatters.parseLabelValues(reel.trafficSourcesCsv) }
   var reelsTabPct by
@@ -386,6 +400,73 @@ fun EditReelInsightsSheet(
 
           Spacer(modifier = Modifier.height(6.dp))
           Text(
+            text = "Views timeline (1d / 7d / 30d)",
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold,
+          )
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+          ) {
+            listOf(
+              "6h" to Triple("0", "3h", "6h"),
+              "1d" to Triple("0", "12h", "1d"),
+              "7d" to Triple("0", "3d", "7d"),
+              "30d" to Triple("0", "15d", "30d"),
+              "90d" to Triple("0", "45d", "90d"),
+            ).forEach { (chipLabel, triple) ->
+              val selected = xEndLabel.equals(triple.third, ignoreCase = true)
+              Box(
+                modifier =
+                  Modifier.weight(1f)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(if (selected) igColors.textPrimary else igColors.surfaceElevated)
+                    .clickable {
+                      xStartLabel = triple.first
+                      xMidLabel = triple.second
+                      xEndLabel = triple.third
+                    }
+                    .padding(vertical = 8.dp),
+                contentAlignment = Alignment.Center,
+              ) {
+                Text(
+                  text = chipLabel,
+                  style = MaterialTheme.typography.labelMedium,
+                  color = if (selected) igColors.background else igColors.textPrimary,
+                  fontWeight = FontWeight.SemiBold,
+                )
+              }
+            }
+          }
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+          ) {
+            OutlinedTextField(
+              value = xStartLabel,
+              onValueChange = { xStartLabel = it },
+              label = { Text("Start") },
+              singleLine = true,
+              modifier = Modifier.weight(1f),
+            )
+            OutlinedTextField(
+              value = xMidLabel,
+              onValueChange = { xMidLabel = it },
+              label = { Text("Middle") },
+              singleLine = true,
+              modifier = Modifier.weight(1f),
+            )
+            OutlinedTextField(
+              value = xEndLabel,
+              onValueChange = { xEndLabel = it },
+              label = { Text("End") },
+              singleLine = true,
+              modifier = Modifier.weight(1f),
+            )
+          }
+
+          Spacer(modifier = Modifier.height(6.dp))
+          Text(
             text = "Typical reels comparison baseline",
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Bold,
@@ -414,6 +495,26 @@ fun EditReelInsightsSheet(
                 "Hold" to RetentionPreset.STEADY_HOLD.points,
                 "Drop" to RetentionPreset.SHARP_DROP.points,
                 "Loop" to RetentionPreset.REWATCH_LOOP.points,
+              ),
+          )
+
+          Spacer(modifier = Modifier.height(6.dp))
+          Text(
+            text = "When people liked your reel curve",
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold,
+          )
+          InteractiveGraphBuilderCanvas(
+            points = likeTimingPoints,
+            onPointsChanged = { likeTimingPoints = it },
+            lineColorStart = igColors.magenta,
+            lineColorEnd = igColors.magenta,
+            presets =
+              listOf(
+                "Start" to listOf(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f),
+                "Early" to listOf(1.0f, 0.5f, 0.1f, 0.02f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f),
+                "Mid" to listOf(0.2f, 0.4f, 0.85f, 1.0f, 0.7f, 0.35f, 0.15f, 0.05f, 0.0f, 0.0f),
+                "Steady" to listOf(0.8f, 0.75f, 0.7f, 0.65f, 0.6f, 0.55f, 0.5f, 0.45f, 0.4f, 0.35f),
               ),
           )
         }
@@ -575,6 +676,9 @@ fun EditReelInsightsSheet(
               viewsTrendCsv = Formatters.encodeFloatList(viewsPoints),
               typicalTrendCsv = Formatters.encodeFloatList(typicalPoints),
               retentionCurveCsv = Formatters.encodeFloatList(retentionPoints),
+              likeTimingCurveCsv = Formatters.encodeFloatList(likeTimingPoints),
+              viewsXAxisLabelsCsv =
+                "${xStartLabel.trim().ifEmpty { "0" }},${xMidLabel.trim().ifEmpty { "3h" }},${xEndLabel.trim().ifEmpty { "6h" }}",
               trafficSourcesCsv = trafficCsv,
               genderMalePct = genderMalePct,
               topCountriesCsv = topCountriesCsv,

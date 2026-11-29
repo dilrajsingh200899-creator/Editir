@@ -258,11 +258,11 @@ fun ViewsOverTimeLineChart(
             ),
         )
 
-        // Clean solid magenta/pink curve matching native Instagram Insights
+        // Clean solid Instagram Insights magenta-purple curve
         val primaryPath = buildSmoothPath(pts, w, topPad, usableH)
         drawPath(
           path = primaryPath,
-          brush = Brush.horizontalGradient(listOf(igColors.magenta, igColors.purple)),
+          color = igColors.magenta,
           style = Stroke(width = 2.8.dp.toPx(), cap = StrokeCap.Round),
         )
 
@@ -473,9 +473,10 @@ fun HorizontalBreakdownList(
   Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
     items.forEachIndexed { idx, item ->
       val pct = (item.value / total * 100f).coerceIn(0f, 100f)
+      val targetFraction = if (pct <= 0f) 0f else (pct / 100f).coerceIn(0.002f, 1f)
       val fraction by
         animateFloatAsState(
-          targetValue = (pct / 100f).coerceIn(0.01f, 1f),
+          targetValue = targetFraction,
           animationSpec = tween(550),
           label = "bar_${item.label}",
         )
@@ -566,7 +567,7 @@ fun InteractiveGraphBuilderCanvas(
                 ((change.position.x / w) * (safePoints.size - 1))
                   .roundToInt()
                   .coerceIn(0, safePoints.lastIndex)
-              val newVal = (1f - (change.position.y / h)).coerceIn(0.04f, 1.0f)
+              val newVal = (1f - (change.position.y / h)).coerceIn(0.0f, 1.0f)
               val updated = safePoints.toMutableList()
               updated[idx] = newVal
               onPointsChanged(updated)
@@ -579,7 +580,7 @@ fun InteractiveGraphBuilderCanvas(
                 ((offset.x / w) * (safePoints.size - 1))
                   .roundToInt()
                   .coerceIn(0, safePoints.lastIndex)
-              val newVal = (1f - (offset.y / h)).coerceIn(0.04f, 1.0f)
+              val newVal = (1f - (offset.y / h)).coerceIn(0.0f, 1.0f)
               val updated = safePoints.toMutableList()
               updated[idx] = newVal
               onPointsChanged(updated)
@@ -629,7 +630,7 @@ fun InteractiveGraphBuilderCanvas(
         val stepX = w / (safePoints.size - 1).coerceAtLeast(1)
         safePoints.forEachIndexed { idx, value ->
           val x = idx * stepX
-          val y = pad + usableH * (1f - value.coerceIn(0.04f, 1.0f))
+          val y = pad + usableH * (1f - value.coerceIn(0.0f, 1.0f))
           drawCircle(color = igColors.background, radius = 6.dp.toPx(), center = Offset(x, y))
           drawCircle(color = lineColorStart, radius = 4.dp.toPx(), center = Offset(x, y))
         }

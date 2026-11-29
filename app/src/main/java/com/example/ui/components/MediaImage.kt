@@ -141,7 +141,7 @@ fun StoryAvatarRing(
   val igColors = LocalIgColors.current
   val ringBrush =
     Brush.sweepGradient(
-      colors = listOf(igColors.amber, igColors.orange, igColors.magenta, igColors.purple, igColors.amber)
+      colors = listOf(igColors.amber, igColors.orange, Color(0xFFFF0169), igColors.magenta, igColors.amber)
     )
   Box(
     modifier =

@@ -64,6 +64,8 @@ data class ReelInsightEntity(
   val genderMalePct: Float,
   val ageGroupsCsv: String,
   val sortOrder: Int,
+  val likeTimingCurveCsv: String = "1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0",
+  val viewsXAxisLabelsCsv: String = "0,3h,6h",
 )
 
 data class LabelValue(val label: String, val value: Float)
