@@ -1,0 +1,6 @@
+{
+  "name": "ReelMetrics",
+  "description": "Authentic creator profile and video insights editor with interactive graphs, view counts, and audience analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
