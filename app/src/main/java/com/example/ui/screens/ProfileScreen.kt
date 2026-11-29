@@ -556,7 +556,7 @@ private fun ProfileTabSlot(
       Box(
         modifier =
           Modifier.align(Alignment.BottomCenter)
-            .width(46.dp)
+            .width(62.dp)
             .height(2.dp)
             .background(igColors.textPrimary)
       )
@@ -604,7 +604,7 @@ private fun ReelGridTile(
       )
     } else if (!isReelsTab) {
       Box(modifier = Modifier.align(Alignment.TopEnd).padding(6.dp)) {
-        IgReelsIcon(color = Color.White, filled = true, size = 18.dp)
+        IgReelsIcon(color = Color.White, filled = true, size = 19.dp)
       }
     }
 
@@ -612,7 +612,7 @@ private fun ReelGridTile(
       modifier = Modifier.align(Alignment.BottomStart).padding(horizontal = 6.dp, vertical = 5.dp),
       verticalAlignment = Alignment.CenterVertically,
     ) {
-      IgEyeViewIcon(color = Color.White, size = 14.dp)
+      IgEyeViewIcon(color = Color.White, size = 16.dp)
       Spacer(modifier = Modifier.width(4.dp))
       Text(
         text = Formatters.formatCompact(reel.viewsCount),

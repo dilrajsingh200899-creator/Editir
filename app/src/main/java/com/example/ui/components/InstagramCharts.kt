@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
@@ -317,6 +318,8 @@ fun RetentionCurveChart(
   durationSeconds: Int,
   modifier: Modifier = Modifier,
   tooltipSuffix: String = "still watching",
+  useLinearCurve: Boolean = false,
+  solidLineColor: Color? = null,
 ) {
   val igColors = LocalIgColors.current
   val pts = if (retentionPoints.size >= 2) retentionPoints else listOf(1.0f, 0.8f, 0.6f, 0.45f)
@@ -372,12 +375,27 @@ fun RetentionCurveChart(
           drawLine(igColors.divider.copy(alpha = 0.75f), Offset(0f, y), Offset(w, y), strokeWidth = 0.8.dp.toPx())
         }
 
-        val path = buildSmoothPath(pts, w, topPad, usableH)
-        drawPath(
-          path = path,
-          brush = Brush.horizontalGradient(listOf(igColors.purple, igColors.magenta)),
-          style = Stroke(width = 2.8.dp.toPx(), cap = StrokeCap.Round),
-        )
+        val path =
+          if (useLinearCurve) {
+            buildLinearPath(pts, w, topPad, usableH)
+          } else {
+            buildSmoothPath(pts, w, topPad, usableH)
+          }
+        val strokeStyle =
+          Stroke(
+            width = if (useLinearCurve) 3.2.dp.toPx() else 2.8.dp.toPx(),
+            cap = StrokeCap.Round,
+            join = StrokeJoin.Round,
+          )
+        if (solidLineColor != null) {
+          drawPath(path = path, color = solidLineColor, style = strokeStyle)
+        } else {
+          drawPath(
+            path = path,
+            brush = Brush.horizontalGradient(listOf(igColors.purple, igColors.magenta)),
+            style = strokeStyle,
+          )
+        }
 
         if (selectedIndex in pts.indices) {
           val x = (w / (pts.size - 1).coerceAtLeast(1)) * selectedIndex
@@ -646,6 +664,18 @@ fun InteractiveGraphBuilderCanvas(
       }
     }
   }
+}
+
+private fun buildLinearPath(points: List<Float>, width: Float, topPad: Float, usableH: Float): Path {
+  val path = Path()
+  if (points.isEmpty()) return path
+  val stepX = width / (points.size - 1).coerceAtLeast(1)
+  points.forEachIndexed { idx, v ->
+    val x = idx * stepX
+    val y = topPad + usableH * (1f - v.coerceIn(0f, 1f))
+    if (idx == 0) path.moveTo(x, y) else path.lineTo(x, y)
+  }
+  return path
 }
 
 private fun buildSmoothPath(points: List<Float>, width: Float, topPad: Float, usableH: Float): Path {

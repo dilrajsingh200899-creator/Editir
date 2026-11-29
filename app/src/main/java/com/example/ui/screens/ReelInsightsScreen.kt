@@ -28,7 +28,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -59,6 +58,7 @@ import com.example.ui.components.IgBoostArrowIcon
 import com.example.ui.components.IgCommentIcon
 import com.example.ui.components.IgHeartIcon
 import com.example.ui.components.IgInfoIcon
+import com.example.ui.components.IgPlayOutlineIcon
 import com.example.ui.components.IgRepostIcon
 import com.example.ui.components.IgShareIcon
 import com.example.ui.components.IgSkipClockIcon
@@ -462,20 +462,7 @@ fun ReelInsightsScreen(
                   contentDescription = reel.title,
                   modifier = Modifier.fillMaxSize(),
                 )
-                Box(
-                  modifier =
-                    Modifier.size(34.dp)
-                      .clip(CircleShape)
-                      .background(Color.Black.copy(alpha = 0.40f)),
-                  contentAlignment = Alignment.Center,
-                ) {
-                  Icon(
-                    imageVector = Icons.Default.PlayArrow,
-                    contentDescription = null,
-                    tint = Color.White,
-                    modifier = Modifier.size(22.dp),
-                  )
-                }
+                IgPlayOutlineIcon(color = Color.White, size = 28.dp)
               }
               Spacer(modifier = Modifier.height(16.dp))
               RetentionCurveChart(
@@ -542,15 +529,11 @@ fun ReelInsightsScreen(
         }
 
         1 -> {
-          // ENGAGEMENT TAB matching 2026 Instagram screenshot
+          // ENGAGEMENT TAB matching 2026 Instagram screenshots (Actions after viewing -> Interactions -> When people liked your reel)
           item {
             val likeTimingPts =
-              remember(retentionPts, reel.likesCount) {
-                if (reel.likesCount <= 2L) {
-                  listOf(1.0f, 0.02f, 0.02f, 0.02f, 0.02f, 0.02f, 0.02f, 0.02f, 0.02f, 0.02f)
-                } else {
-                  retentionPts
-                }
+              remember(reel.id) {
+                List(21) { idx -> if (idx == 0) 1.0f else 0.0f }
               }
             Column(
               modifier =
@@ -561,6 +544,18 @@ fun ReelInsightsScreen(
                   )
                   .padding(horizontal = 16.dp, vertical = 18.dp)
             ) {
+              SectionHeaderWithInfo(title = "Actions after viewing")
+              Spacer(modifier = Modifier.height(16.dp))
+              InsightBreakdownRow("Profile visits", Formatters.formatExact(reel.profileVisits), isLarge = true)
+              Spacer(modifier = Modifier.height(18.dp))
+              InsightBreakdownRow("Follows", Formatters.formatExact(reel.followsFromReel), isLarge = true)
+
+              Spacer(modifier = Modifier.height(28.dp))
+
+              SectionHeaderWithInfo(title = "Interactions")
+              Spacer(modifier = Modifier.height(16.dp))
+              InsightBreakdownRow("Likes", Formatters.formatExact(reel.likesCount), isLarge = true)
+              Spacer(modifier = Modifier.height(18.dp))
               InsightBreakdownRow("Comments", Formatters.formatExact(reel.commentsCount), isLarge = true)
               Spacer(modifier = Modifier.height(18.dp))
               InsightBreakdownRow("Reposts", Formatters.formatExact(repostsDisplayCount), isLarge = true)
@@ -569,7 +564,7 @@ fun ReelInsightsScreen(
               Spacer(modifier = Modifier.height(18.dp))
               InsightBreakdownRow("Saves", Formatters.formatExact(reel.savesCount), isLarge = true)
 
-              Spacer(modifier = Modifier.height(26.dp))
+              Spacer(modifier = Modifier.height(28.dp))
 
               SectionHeaderWithInfo(title = "When people liked your reel")
               Spacer(modifier = Modifier.height(18.dp))
@@ -587,20 +582,7 @@ fun ReelInsightsScreen(
                   contentDescription = reel.title,
                   modifier = Modifier.fillMaxSize(),
                 )
-                Box(
-                  modifier =
-                    Modifier.size(34.dp)
-                      .clip(CircleShape)
-                      .background(Color.Black.copy(alpha = 0.35f)),
-                  contentAlignment = Alignment.Center,
-                ) {
-                  Icon(
-                    imageVector = Icons.Default.PlayArrow,
-                    contentDescription = null,
-                    tint = Color.White,
-                    modifier = Modifier.size(22.dp),
-                  )
-                }
+                IgPlayOutlineIcon(color = Color.White, size = 28.dp)
               }
 
               Spacer(modifier = Modifier.height(22.dp))
@@ -609,21 +591,9 @@ fun ReelInsightsScreen(
                 retentionPoints = likeTimingPts,
                 durationSeconds = reel.durationSeconds,
                 tooltipSuffix = "of likes",
+                useLinearCurve = true,
+                solidLineColor = igColors.magenta,
               )
-
-              Spacer(modifier = Modifier.height(26.dp))
-              HorizontalDivider(thickness = 0.5.dp, color = igColors.divider)
-              Spacer(modifier = Modifier.height(18.dp))
-
-              SectionHeaderWithInfo(title = "Interactions & profile activity")
-              Spacer(modifier = Modifier.height(12.dp))
-              InsightBreakdownRow("Likes", Formatters.formatExact(reel.likesCount))
-              Spacer(modifier = Modifier.height(10.dp))
-              InsightBreakdownRow("Accounts engaged", Formatters.formatExact(reel.accountsEngaged))
-              Spacer(modifier = Modifier.height(10.dp))
-              InsightBreakdownRow("Profile visits", Formatters.formatExact(reel.profileVisits))
-              Spacer(modifier = Modifier.height(10.dp))
-              InsightBreakdownRow("Follows", Formatters.formatExact(reel.followsFromReel))
             }
           }
         }

@@ -60,18 +60,18 @@ fun IgReelsIcon(
 ) {
   Canvas(modifier = modifier.size(size)) {
     val w = this.size.width
-    val stroke = w * 0.086f
+    val stroke = w * 0.082f
     val pad = w * 0.11f
     val boxSize = w - pad * 2
-    val r = w * 0.27f
+    val r = w * 0.29f
 
     val cx = w * 0.525f
     val cy = w * 0.50f
-    val pr = boxSize * 0.205f
+    val pr = boxSize * 0.185f
     val playPath =
       Path().apply {
-        val xLeft = cx - pr * 0.68f
-        val xRight = cx + pr * 0.90f
+        val xLeft = cx - pr * 0.66f
+        val xRight = cx + pr * 0.88f
         val yTop = cy - pr * 0.84f
         val yBot = cy + pr * 0.84f
         moveTo(xLeft, yTop + pr * 0.18f)
@@ -125,12 +125,12 @@ fun IgGridIcon(
 ) {
   Canvas(modifier = modifier.size(size)) {
     val w = this.size.width
-    val pad = w * 0.14f
+    val pad = w * 0.12f
     val box = w - pad * 2
     if (filled) {
-      val gap = w * 0.075f
+      val gap = w * 0.068f
       val cell = (box - gap * 2f) / 3f
-      val r = CornerRadius(w * 0.045f, w * 0.045f)
+      val r = CornerRadius(w * 0.048f, w * 0.048f)
       for (row in 0..2) {
         for (col in 0..2) {
           drawRoundRect(
@@ -164,17 +164,17 @@ fun IgGridIcon(
 fun IgTaggedIcon(color: Color, size: Dp = 23.dp, modifier: Modifier = Modifier) {
   Canvas(modifier = modifier.size(size)) {
     val w = this.size.width
-    val stroke = w * 0.082f
+    val stroke = w * 0.080f
     val pad = w * 0.14f
-    val boxTop = w * 0.24f
+    val boxTop = w * 0.25f
     val boxBottom = w * 0.87f
-    val corner = w * 0.13f
+    val corner = w * 0.14f
     val path =
       Path().apply {
         moveTo(pad + corner, boxTop)
-        lineTo(w * 0.42f, boxTop)
-        lineTo(w * 0.50f, w * 0.13f)
-        lineTo(w * 0.58f, boxTop)
+        lineTo(w * 0.40f, boxTop)
+        lineTo(w * 0.50f, w * 0.14f)
+        lineTo(w * 0.60f, boxTop)
         lineTo(w - pad - corner, boxTop)
         quadraticTo(w - pad, boxTop, w - pad, boxTop + corner)
         lineTo(w - pad, boxBottom - corner)
@@ -188,13 +188,13 @@ fun IgTaggedIcon(color: Color, size: Dp = 23.dp, modifier: Modifier = Modifier) 
     drawPath(path, color = color, style = Stroke(width = stroke, join = StrokeJoin.Round))
     drawCircle(
       color = color,
-      radius = w * 0.108f,
-      center = Offset(w * 0.50f, w * 0.485f),
+      radius = w * 0.098f,
+      center = Offset(w * 0.50f, w * 0.505f),
       style = Stroke(width = stroke),
     )
     // Shoulder arch connecting cleanly down to boxBottom
-    val archRx = w * 0.19f
-    val archRy = w * 0.18f
+    val archRx = w * 0.205f
+    val archRy = w * 0.15f
     val arcRect = Rect(w * 0.50f - archRx, boxBottom - archRy, w * 0.50f + archRx, boxBottom + archRy)
     drawArc(
       color = color,
@@ -218,30 +218,28 @@ fun IgHomeIcon(
   Canvas(modifier = modifier.size(size)) {
     val w = this.size.width
     val h = this.size.height
-    val stroke = w * 0.086f
+    val stroke = w * 0.084f
 
     if (filled) {
       val path =
         Path().apply {
           fillType = PathFillType.EvenOdd
-          // Outer house silhouette with rounded roof peak and bottom corners
           moveTo(w * 0.455f, h * 0.145f)
-          quadraticTo(w * 0.50f, h * 0.105f, w * 0.545f, h * 0.145f)
-          lineTo(w * 0.855f, h * 0.395f)
-          quadraticTo(w * 0.89f, h * 0.425f, w * 0.89f, h * 0.475f)
-          lineTo(w * 0.89f, h * 0.825f)
-          quadraticTo(w * 0.89f, h * 0.89f, w * 0.825f, h * 0.89f)
-          lineTo(w * 0.175f, h * 0.89f)
-          quadraticTo(w * 0.11f, h * 0.89f, w * 0.11f, h * 0.825f)
-          lineTo(w * 0.11f, h * 0.475f)
-          quadraticTo(w * 0.11f, h * 0.425f, w * 0.145f, h * 0.395f)
+          quadraticTo(w * 0.50f, h * 0.11f, w * 0.545f, h * 0.145f)
+          lineTo(w * 0.835f, h * 0.39f)
+          quadraticTo(w * 0.87f, h * 0.42f, w * 0.87f, h * 0.47f)
+          lineTo(w * 0.87f, h * 0.82f)
+          quadraticTo(w * 0.87f, h * 0.885f, w * 0.805f, h * 0.885f)
+          lineTo(w * 0.195f, h * 0.885f)
+          quadraticTo(w * 0.13f, h * 0.885f, w * 0.13f, h * 0.82f)
+          lineTo(w * 0.13f, h * 0.47f)
+          quadraticTo(w * 0.13f, h * 0.42f, w * 0.165f, h * 0.39f)
           close()
 
-          // Arched doorway cutout
-          moveTo(w * 0.385f, h * 0.895f)
-          lineTo(w * 0.385f, h * 0.635f)
-          cubicTo(w * 0.385f, h * 0.545f, w * 0.615f, h * 0.545f, w * 0.615f, h * 0.635f)
-          lineTo(w * 0.615f, h * 0.895f)
+          moveTo(w * 0.395f, h * 0.89f)
+          lineTo(w * 0.395f, h * 0.645f)
+          cubicTo(w * 0.395f, h * 0.555f, w * 0.605f, h * 0.555f, w * 0.605f, h * 0.645f)
+          lineTo(w * 0.605f, h * 0.89f)
           close()
         }
       drawPath(path, color = color, style = Fill)
@@ -249,19 +247,19 @@ fun IgHomeIcon(
       val path =
         Path().apply {
           moveTo(w * 0.455f, h * 0.155f)
-          quadraticTo(w * 0.50f, h * 0.115f, w * 0.545f, h * 0.155f)
-          lineTo(w * 0.845f, h * 0.395f)
-          quadraticTo(w * 0.88f, h * 0.425f, w * 0.88f, h * 0.47f)
-          lineTo(w * 0.88f, h * 0.825f)
-          quadraticTo(w * 0.88f, h * 0.88f, w * 0.825f, h * 0.88f)
-          lineTo(w * 0.615f, h * 0.88f)
-          lineTo(w * 0.615f, h * 0.635f)
-          cubicTo(w * 0.615f, h * 0.545f, w * 0.385f, h * 0.545f, w * 0.385f, h * 0.635f)
-          lineTo(w * 0.385f, h * 0.88f)
-          lineTo(w * 0.175f, h * 0.88f)
-          quadraticTo(w * 0.12f, h * 0.88f, w * 0.12f, h * 0.825f)
-          lineTo(w * 0.12f, h * 0.47f)
-          quadraticTo(w * 0.12f, h * 0.425f, w * 0.155f, h * 0.395f)
+          quadraticTo(w * 0.50f, h * 0.12f, w * 0.545f, h * 0.155f)
+          lineTo(w * 0.83f, h * 0.39f)
+          quadraticTo(w * 0.865f, h * 0.42f, w * 0.865f, h * 0.465f)
+          lineTo(w * 0.865f, h * 0.82f)
+          quadraticTo(w * 0.865f, h * 0.875f, w * 0.805f, h * 0.875f)
+          lineTo(w * 0.605f, h * 0.875f)
+          lineTo(w * 0.605f, h * 0.645f)
+          cubicTo(w * 0.605f, h * 0.555f, w * 0.395f, h * 0.555f, w * 0.395f, h * 0.645f)
+          lineTo(w * 0.395f, h * 0.875f)
+          lineTo(w * 0.195f, h * 0.875f)
+          quadraticTo(w * 0.135f, h * 0.875f, w * 0.135f, h * 0.82f)
+          lineTo(w * 0.135f, h * 0.465f)
+          quadraticTo(w * 0.135f, h * 0.42f, w * 0.17f, h * 0.39f)
           close()
         }
       drawPath(path, color = color, style = Stroke(width = stroke, join = StrokeJoin.Round))
@@ -278,14 +276,14 @@ fun IgSearchIcon(
 ) {
   Canvas(modifier = modifier.size(size)) {
     val w = this.size.width
-    val stroke = if (filled) w * 0.115f else w * 0.086f
-    val radius = w * 0.295f
-    val center = Offset(w * 0.44f, w * 0.44f)
+    val stroke = if (filled) w * 0.115f else w * 0.084f
+    val radius = w * 0.31f
+    val center = Offset(w * 0.45f, w * 0.45f)
     drawCircle(color = color, radius = radius, center = center, style = Stroke(width = stroke))
     drawLine(
       color = color,
-      start = Offset(w * 0.65f, w * 0.65f),
-      end = Offset(w * 0.865f, w * 0.865f),
+      start = Offset(w * 0.675f, w * 0.675f),
+      end = Offset(w * 0.86f, w * 0.86f),
       strokeWidth = stroke,
       cap = StrokeCap.Round,
     )
@@ -388,12 +386,12 @@ fun IgCreateIcon(color: Color, size: Dp = 24.dp, modifier: Modifier = Modifier) 
 fun IgMenuHamburgerIcon(color: Color, size: Dp = 24.dp, modifier: Modifier = Modifier) {
   Canvas(modifier = modifier.size(size)) {
     val w = this.size.width
-    val stroke = w * 0.085f
+    val stroke = w * 0.080f
     val left = w * 0.13f
     val right = w * 0.87f
-    drawLine(color, Offset(left, w * 0.27f), Offset(right, w * 0.27f), strokeWidth = stroke, cap = StrokeCap.Round)
+    drawLine(color, Offset(left, w * 0.24f), Offset(right, w * 0.24f), strokeWidth = stroke, cap = StrokeCap.Round)
     drawLine(color, Offset(left, w * 0.50f), Offset(right, w * 0.50f), strokeWidth = stroke, cap = StrokeCap.Round)
-    drawLine(color, Offset(left, w * 0.73f), Offset(right, w * 0.73f), strokeWidth = stroke, cap = StrokeCap.Round)
+    drawLine(color, Offset(left, w * 0.76f), Offset(right, w * 0.76f), strokeWidth = stroke, cap = StrokeCap.Round)
   }
 }
 
@@ -610,26 +608,48 @@ fun IgBookmarkIcon(color: Color, size: Dp = 22.dp, modifier: Modifier = Modifier
 }
 
 @Composable
-fun IgEyeViewIcon(color: Color, size: Dp = 15.dp, modifier: Modifier = Modifier) {
+fun IgEyeViewIcon(color: Color, size: Dp = 16.dp, modifier: Modifier = Modifier) {
   Canvas(modifier = modifier.size(size)) {
     val w = this.size.width
     val h = this.size.height
-    val cx = w * 0.50f
-    val cy = h * 0.50f
-    val rOuter = w * 0.21f
-    val rPupil = w * 0.105f
-    // Filled almond eye with cutout iris ring and solid center pupil (EvenOdd parity)
-    val eyePath =
+
+    // Instagram Views icon: curved upper eyelid arc + round pupil with top-right glint cutout
+    val lidStroke = w * 0.125f
+    val lidPath =
       Path().apply {
-        fillType = PathFillType.EvenOdd
-        moveTo(w * 0.05f, cy)
-        quadraticTo(cx, h * 0.08f, w * 0.95f, cy)
-        quadraticTo(cx, h * 0.92f, w * 0.05f, cy)
-        close()
-        addOval(Rect(cx - rOuter, cy - rOuter, cx + rOuter, cy + rOuter))
-        addOval(Rect(cx - rPupil, cy - rPupil, cx + rPupil, cy + rPupil))
+        moveTo(w * 0.10f, h * 0.62f)
+        cubicTo(w * 0.27f, h * 0.20f, w * 0.73f, h * 0.20f, w * 0.90f, h * 0.62f)
       }
-    drawPath(eyePath, color = color, style = Fill)
+    drawPath(
+      path = lidPath,
+      color = color,
+      style = Stroke(width = lidStroke, cap = StrokeCap.Round, join = StrokeJoin.Round),
+    )
+
+    val pupilCircle =
+      Path().apply {
+        addOval(
+          Rect(
+            left = w * 0.50f - w * 0.205f,
+            top = h * 0.66f - w * 0.205f,
+            right = w * 0.50f + w * 0.205f,
+            bottom = h * 0.66f + w * 0.205f,
+          )
+        )
+      }
+    val glintCutout =
+      Path().apply {
+        addOval(
+          Rect(
+            left = w * 0.58f - w * 0.068f,
+            top = h * 0.57f - w * 0.068f,
+            right = w * 0.58f + w * 0.068f,
+            bottom = h * 0.57f + w * 0.068f,
+          )
+        )
+      }
+    val pupilWithGlint = Path.combine(androidx.compose.ui.graphics.PathOperation.Difference, pupilCircle, glintCutout)
+    drawPath(path = pupilWithGlint, color = color, style = Fill)
   }
 }
 
@@ -696,6 +716,27 @@ fun IgMusicNoteIcon(color: Color, size: Dp = 12.dp, modifier: Modifier = Modifie
       color = color,
       radius = w * 0.135f,
       center = Offset(w * 0.735f, h * 0.68f),
+    )
+  }
+}
+
+@Composable
+fun IgPlayOutlineIcon(color: Color = Color.White, size: Dp = 26.dp, modifier: Modifier = Modifier) {
+  Canvas(modifier = modifier.size(size)) {
+    val w = this.size.width
+    val h = this.size.height
+    val stroke = w * 0.105f
+    val path =
+      Path().apply {
+        moveTo(w * 0.24f, h * 0.16f)
+        lineTo(w * 0.82f, h * 0.50f)
+        lineTo(w * 0.24f, h * 0.84f)
+        close()
+      }
+    drawPath(
+      path = path,
+      color = color,
+      style = Stroke(width = stroke, cap = StrokeCap.Round, join = StrokeJoin.Round),
     )
   }
 }
