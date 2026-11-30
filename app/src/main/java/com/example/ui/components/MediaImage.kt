@@ -178,13 +178,13 @@ fun InstagramBottomBar(
   val igColors = LocalIgColors.current
   val bg = if (forceDark) Color.Black else igColors.background
   val contentColor = if (forceDark) Color.White else igColors.textPrimary
-  val dividerColor = if (forceDark) Color(0xFF262626) else igColors.divider
+  val dividerColor = if (forceDark) Color(0xFF262626) else Color(0xFFEDEDEF)
 
   val activePillColor =
     when {
       forceDark -> Color(0xFF1F1F23)
       igColors.isDark -> Color(0xFF1F1F23)
-      else -> Color(0xFFF1F2F4)
+      else -> Color(0xFFF0F1F3)
     }
 
   Box(modifier = Modifier.fillMaxWidth().background(bg).windowInsetsPadding(WindowInsets.navigationBars)) {
@@ -253,15 +253,16 @@ fun InstagramBottomBar(
               modifier = Modifier.fillMaxSize().clip(CircleShape),
             )
           }
-          if (activeTab != MainTab.PROFILE) {
-            Box(
-              modifier =
-                Modifier.align(Alignment.BottomEnd)
-                  .size(7.dp)
-                  .clip(CircleShape)
-                  .background(igColors.heartRed)
-            )
-          }
+          Box(
+            modifier =
+              Modifier.align(Alignment.BottomEnd)
+                .size(8.dp)
+                .clip(CircleShape)
+                .background(bg)
+                .padding(1.dp)
+                .clip(CircleShape)
+                .background(igColors.heartRed)
+          )
         }
       }
     }

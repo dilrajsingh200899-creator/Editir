@@ -8,11 +8,13 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -31,6 +33,7 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
@@ -45,6 +48,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.LabelValue
@@ -139,9 +143,9 @@ fun ReelInsightsScreen(
               .padding(10.dp),
           contentAlignment = Alignment.Center,
         ) {
-          IgBackArrowIcon(color = igColors.textPrimary, size = 23.dp)
+          IgBackArrowIcon(color = igColors.textPrimary, size = 22.dp)
         }
-        Spacer(modifier = Modifier.width(6.dp))
+        Spacer(modifier = Modifier.width(10.dp))
         Text(
           text = "Reel insights",
           style = MaterialTheme.typography.titleLarge.copy(fontSize = 19.5.sp),
@@ -173,67 +177,79 @@ fun ReelInsightsScreen(
       }
     }
 
-    LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp)) {
-      item {
-        // Centered Reel Cover Thumbnail + 5-Icon Count Row
-        Column(
-          modifier =
-            Modifier.fillMaxWidth()
-              .combinedClickable(
-                onClick = {},
-                onLongClick = { onEditReel(ReelEditorTab.MEDIA) },
-              )
-              .padding(top = 6.dp, bottom = 14.dp, start = 16.dp, end = 16.dp),
-          horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-          Box(
-            modifier =
-              Modifier.width(138.dp)
-                .height(162.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .clickable { onEditReel(ReelEditorTab.MEDIA) }
-          ) {
-            MediaImage(
-              path = reel.thumbnailPath,
-              contentDescription = reel.title,
-              modifier = Modifier.fillMaxSize(),
-            )
-          }
-          Spacer(modifier = Modifier.height(18.dp))
-          Row(
+    BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
+      val viewportH = maxHeight
+      val thumbSize = (maxWidth * 0.59f).coerceIn(180.dp, viewportH * 0.34f)
+      val heroTopPad = (viewportH * 0.018f).coerceIn(10.dp, 18.dp)
+      val heroIconGap = (viewportH * 0.036f).coerceIn(20.dp, 30.dp)
+      val heroBottomPad = (viewportH * 0.026f).coerceIn(14.dp, 24.dp)
+      val tabsHeight = (viewportH * 0.066f).coerceIn(44.dp, 52.dp)
+      val summaryTopPad = (viewportH * 0.032f).coerceIn(18.dp, 28.dp)
+      val summaryCardMinH = (viewportH * 0.114f).coerceIn(75.dp, 98.dp)
+      val summaryRowGap = (viewportH * 0.018f).coerceIn(12.dp, 16.dp)
+      val summaryBottomPad = (viewportH * 0.030f).coerceIn(16.dp, 28.dp)
+      val chartTopGap = (viewportH * 0.024f).coerceIn(14.dp, 22.dp)
+
+      LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp)) {
+        item {
+          // Centered Reel Cover Thumbnail + 5-Icon Count Row matching 2026 Instagram layout
+          Column(
             modifier =
               Modifier.fillMaxWidth()
                 .combinedClickable(
                   onClick = {},
-                  onLongClick = { onEditReel(ReelEditorTab.METRICS) },
+                  onLongClick = { onEditReel(ReelEditorTab.MEDIA) },
                 )
-                .padding(horizontal = 8.dp),
-            horizontalArrangement = Arrangement.SpaceEvenly,
+                .padding(top = heroTopPad, bottom = heroBottomPad, start = 16.dp, end = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
           ) {
-            HeroCountSlot(value = Formatters.formatCompact(reel.likesCount)) {
-              IgHeartIcon(color = igColors.textPrimary, filled = false, size = 22.dp)
+            Box(
+              modifier =
+                Modifier.size(thumbSize)
+                  .clip(RoundedCornerShape(10.dp))
+                  .clickable { onEditReel(ReelEditorTab.MEDIA) }
+            ) {
+              MediaImage(
+                path = reel.thumbnailPath,
+                contentDescription = reel.title,
+                modifier = Modifier.fillMaxSize(),
+              )
             }
-            HeroCountSlot(value = Formatters.formatCompact(reel.commentsCount)) {
-              IgCommentIcon(color = igColors.textPrimary, size = 21.dp)
-            }
-            HeroCountSlot(value = Formatters.formatCompact(repostsDisplayCount)) {
-              IgRepostIcon(color = igColors.textPrimary, size = 22.dp)
-            }
-            HeroCountSlot(value = Formatters.formatCompact(reel.sharesCount)) {
-              IgShareIcon(color = igColors.textPrimary, size = 21.dp)
-            }
-            HeroCountSlot(value = Formatters.formatCompact(reel.savesCount)) {
-              IgBookmarkIcon(color = igColors.textPrimary, size = 21.dp)
+            Spacer(modifier = Modifier.height(heroIconGap))
+            Row(
+              modifier =
+                Modifier.fillMaxWidth()
+                  .combinedClickable(
+                    onClick = {},
+                    onLongClick = { onEditReel(ReelEditorTab.METRICS) },
+                  )
+                  .padding(horizontal = 4.dp),
+              horizontalArrangement = Arrangement.SpaceEvenly,
+            ) {
+              HeroCountSlot(value = Formatters.formatCompact(reel.likesCount)) {
+                IgHeartIcon(color = igColors.textPrimary, filled = false, size = 23.dp)
+              }
+              HeroCountSlot(value = Formatters.formatCompact(reel.commentsCount)) {
+                IgCommentIcon(color = igColors.textPrimary, size = 23.dp)
+              }
+              HeroCountSlot(value = Formatters.formatCompact(repostsDisplayCount)) {
+                IgRepostIcon(color = igColors.textPrimary, size = 23.dp)
+              }
+              HeroCountSlot(value = Formatters.formatCompact(reel.sharesCount)) {
+                IgShareIcon(color = igColors.textPrimary, size = 23.dp)
+              }
+              HeroCountSlot(value = Formatters.formatCompact(reel.savesCount)) {
+                IgBookmarkIcon(color = igColors.textPrimary, size = 23.dp)
+              }
             }
           }
         }
-      }
 
-      stickyHeader {
-        // Sticky Overview / Engagement / Audience Tab Bar
-        Column(modifier = Modifier.fillMaxWidth().background(igColors.background)) {
-          Row(modifier = Modifier.fillMaxWidth().height(42.dp)) {
-            listOf("Overview", "Engagement", "Audience").forEachIndexed { idx, label ->
+        stickyHeader {
+          // Sticky Overview / Engagement / Audience Tab Bar
+          Column(modifier = Modifier.fillMaxWidth().background(igColors.background)) {
+            Row(modifier = Modifier.fillMaxWidth().height(tabsHeight)) {
+              listOf("Overview", "Engagement", "Audience").forEachIndexed { idx, label ->
               val selected = mainTab == idx
               Box(
                 modifier =
@@ -243,7 +259,7 @@ fun ReelInsightsScreen(
               ) {
                 Text(
                   text = label,
-                  style = MaterialTheme.typography.titleSmall.copy(fontSize = 14.sp),
+                  style = MaterialTheme.typography.titleSmall.copy(fontSize = 14.5.sp),
                   color = if (selected) igColors.textPrimary else igColors.textSecondary,
                   fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
                   modifier = Modifier.align(Alignment.Center),
@@ -252,8 +268,8 @@ fun ReelInsightsScreen(
                   Box(
                     modifier =
                       Modifier.align(Alignment.BottomCenter)
-                        .fillMaxWidth(0.68f)
-                        .height(1.8.dp)
+                        .fillMaxWidth(0.62f)
+                        .height(2.dp)
                         .background(igColors.textPrimary)
                   )
                 }
@@ -275,41 +291,45 @@ fun ReelInsightsScreen(
                     onClick = {},
                     onLongClick = { onEditReel(ReelEditorTab.METRICS) },
                   )
-                  .padding(horizontal = 16.dp, vertical = 18.dp)
+                  .padding(start = 16.dp, end = 16.dp, top = summaryTopPad, bottom = summaryBottomPad)
             ) {
               SectionHeaderWithInfo(title = "Summary")
-              Spacer(modifier = Modifier.height(12.dp))
+              Spacer(modifier = Modifier.height(16.dp))
               Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
               ) {
                 SummaryMetricCard(
                   label = "Views",
                   value = Formatters.formatExact(reel.viewsCount),
+                  minHeight = summaryCardMinH,
                   modifier = Modifier.weight(1f),
                   onClick = { onEditReel(ReelEditorTab.METRICS) },
                 )
                 SummaryMetricCard(
                   label = "Viewers",
                   value = Formatters.formatExact(reel.accountsReached),
+                  minHeight = summaryCardMinH,
                   modifier = Modifier.weight(1f),
                   onClick = { onEditReel(ReelEditorTab.METRICS) },
                 )
               }
-              Spacer(modifier = Modifier.height(10.dp))
+              Spacer(modifier = Modifier.height(summaryRowGap))
               Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
               ) {
                 SummaryMetricCard(
                   label = "Average watch time",
                   value = formatShortSeconds(reel.avgWatchTimeSeconds),
+                  minHeight = summaryCardMinH,
                   modifier = Modifier.weight(1f),
                   onClick = { onEditReel(ReelEditorTab.METRICS) },
                 )
                 SummaryMetricCard(
                   label = "Follows",
                   value = Formatters.formatExact(reel.followsFromReel),
+                  minHeight = summaryCardMinH,
                   modifier = Modifier.weight(1f),
                   onClick = { onEditReel(ReelEditorTab.METRICS) },
                 )
@@ -328,32 +348,32 @@ fun ReelInsightsScreen(
                   .padding(horizontal = 16.dp, vertical = 6.dp)
             ) {
               SectionHeaderWithInfo(title = "Views over time")
-              Spacer(modifier = Modifier.height(12.dp))
+              Spacer(modifier = Modifier.height(14.dp))
               Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf("All", "Followers", "Non-followers").forEachIndexed { idx, label ->
                   val selected = viewsFilter == idx
                   Box(
                     modifier =
-                      Modifier.clip(RoundedCornerShape(20.dp))
+                      Modifier.clip(RoundedCornerShape(50))
                         .background(if (selected) igColors.surfaceElevated else igColors.background)
                         .border(
                           width = if (selected) 0.dp else 1.dp,
                           color = if (selected) Color.Transparent else igColors.divider,
-                          shape = RoundedCornerShape(20.dp),
+                          shape = RoundedCornerShape(50),
                         )
                         .clickable { viewsFilter = idx }
-                        .padding(horizontal = 14.dp, vertical = 7.dp)
+                        .padding(horizontal = 16.dp, vertical = 8.dp)
                   ) {
                     Text(
                       text = label,
-                      style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp),
+                      style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.5.sp),
                       color = igColors.textPrimary,
-                      fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                      fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
                     )
                   }
                 }
               }
-              Spacer(modifier = Modifier.height(16.dp))
+              Spacer(modifier = Modifier.height(chartTopGap))
               val xAxisLabels =
                 remember(reel.viewsXAxisLabelsCsv) {
                   val parts = reel.viewsXAxisLabelsCsv.split(",").map { it.trim() }
@@ -692,6 +712,7 @@ fun ReelInsightsScreen(
           }
         }
       }
+      }
     }
   }
 }
@@ -700,8 +721,8 @@ fun ReelInsightsScreen(
 private fun HeroCountSlot(value: String, iconContent: @Composable () -> Unit) {
   val igColors = LocalIgColors.current
   Column(horizontalAlignment = Alignment.CenterHorizontally) {
-    Box(modifier = Modifier.size(24.dp), contentAlignment = Alignment.Center) { iconContent() }
-    Spacer(modifier = Modifier.height(5.dp))
+    Box(modifier = Modifier.size(25.dp), contentAlignment = Alignment.Center) { iconContent() }
+    Spacer(modifier = Modifier.height(7.dp))
     Text(
       text = value,
       style = MaterialTheme.typography.titleSmall.copy(fontSize = 14.sp),
@@ -730,30 +751,36 @@ private fun SectionHeaderWithInfo(title: String) {
 private fun SummaryMetricCard(
   label: String,
   value: String,
+  minHeight: Dp = 76.dp,
   modifier: Modifier = Modifier,
   onClick: () -> Unit,
 ) {
   val igColors = LocalIgColors.current
-  Column(
-    modifier =
-      modifier
-        .clip(RoundedCornerShape(14.dp))
-        .background(igColors.surfaceCard)
-        .clickable(onClick = onClick)
-        .padding(horizontal = 14.dp, vertical = 14.dp)
+  val cardShape = RoundedCornerShape(16.dp)
+  Surface(
+    onClick = onClick,
+    modifier = modifier,
+    shape = cardShape,
+    color = igColors.summaryCardSurface,
+    shadowElevation = if (igColors.isDark) 0.dp else 2.dp,
   ) {
-    Text(
-      text = label,
-      style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp),
-      color = igColors.textSecondary,
-    )
-    Spacer(modifier = Modifier.height(6.dp))
-    Text(
-      text = value,
-      style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp),
-      color = igColors.textPrimary,
-      fontWeight = FontWeight.Bold,
-    )
+    Column(
+      modifier = Modifier.defaultMinSize(minHeight = minHeight).padding(horizontal = 16.dp, vertical = 15.dp),
+      verticalArrangement = Arrangement.SpaceBetween,
+    ) {
+      Text(
+        text = label,
+        style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
+        color = igColors.textSecondary,
+      )
+      Spacer(modifier = Modifier.height(12.dp))
+      Text(
+        text = value,
+        style = MaterialTheme.typography.titleMedium.copy(fontSize = 19.5.sp),
+        color = igColors.textPrimary,
+        fontWeight = FontWeight.SemiBold,
+      )
+    }
   }
 }
 

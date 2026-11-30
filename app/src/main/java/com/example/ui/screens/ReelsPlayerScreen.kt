@@ -1,9 +1,13 @@
 package com.example.ui.screens
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,13 +28,17 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForwardIos
+import androidx.compose.material.icons.automirrored.outlined.VolumeOff
+import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.BarChart
+import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -51,9 +59,11 @@ import com.example.ui.components.IgHeartIcon
 import com.example.ui.components.IgMusicNoteIcon
 import com.example.ui.components.IgShareIcon
 import com.example.ui.components.MediaImage
+import com.example.ui.components.ReelVideoPlayer
 import com.example.ui.components.VerifiedBadge
 import com.example.ui.theme.LocalIgColors
 import com.example.util.Formatters
+import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -79,25 +89,62 @@ fun ReelsPlayerScreen(
     ReelFullscreenItem(
       profile = profile,
       reel = reel,
+      isActivePage = (pagerState.currentPage == page),
       onOpenInsights = { onOpenInsights(reel.id) },
       onEditReel = { onEditReel(reel.id) },
     )
   }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun ReelFullscreenItem(
   profile: CreatorProfileEntity,
   reel: ReelInsightEntity,
+  isActivePage: Boolean,
   onOpenInsights: () -> Unit,
   onEditReel: () -> Unit,
 ) {
   val igColors = LocalIgColors.current
   var liked by remember { mutableStateOf(false) }
+  var isMuted by remember { mutableStateOf(false) }
+  var isPaused by remember { mutableStateOf(false) }
+  var showSoundIndicator by remember { mutableStateOf(false) }
 
-  Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
-    MediaImage(
-      path = reel.thumbnailPath,
+  LaunchedEffect(showSoundIndicator) {
+    if (showSoundIndicator) {
+      delay(850L)
+      showSoundIndicator = false
+    }
+  }
+
+  LaunchedEffect(isActivePage) {
+    if (!isActivePage) {
+      isPaused = false
+    }
+  }
+
+  Box(
+    modifier =
+      Modifier.fillMaxSize()
+        .background(Color.Black)
+        .combinedClickable(
+          onClick = {
+            if (isPaused) {
+              isPaused = false
+            } else {
+              isMuted = !isMuted
+              showSoundIndicator = true
+            }
+          },
+          onLongClick = { isPaused = !isPaused },
+        )
+  ) {
+    ReelVideoPlayer(
+      videoPath = reel.videoPath,
+      thumbnailPath = reel.thumbnailPath,
+      isPlaying = isActivePage && !isPaused,
+      isMuted = isMuted,
       contentDescription = reel.title,
       modifier = Modifier.fillMaxSize(),
     )
@@ -117,6 +164,33 @@ private fun ReelFullscreenItem(
           .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.85f))))
     )
 
+    AnimatedVisibility(
+      visible = showSoundIndicator || isPaused,
+      enter = fadeIn(),
+      exit = fadeOut(),
+      modifier = Modifier.align(Alignment.Center),
+    ) {
+      Box(
+        modifier =
+          Modifier.size(62.dp)
+            .clip(CircleShape)
+            .background(Color.Black.copy(alpha = 0.55f)),
+        contentAlignment = Alignment.Center,
+      ) {
+        Icon(
+          imageVector =
+            when {
+              isPaused -> Icons.Outlined.Pause
+              isMuted -> Icons.AutoMirrored.Outlined.VolumeOff
+              else -> Icons.AutoMirrored.Outlined.VolumeUp
+            },
+          contentDescription = null,
+          tint = Color.White,
+          modifier = Modifier.size(28.dp),
+        )
+      }
+    }
+
     Row(
       modifier =
         Modifier.fillMaxWidth()
@@ -132,6 +206,28 @@ private fun ReelFullscreenItem(
         color = Color.White,
         fontWeight = FontWeight.Bold,
       )
+      if (reel.videoPath.isNotBlank()) {
+        Box(
+          modifier =
+            Modifier.size(34.dp)
+              .clip(CircleShape)
+              .background(Color.Black.copy(alpha = 0.42f))
+              .clickable {
+                isMuted = !isMuted
+                showSoundIndicator = true
+              },
+          contentAlignment = Alignment.Center,
+        ) {
+          Icon(
+            imageVector =
+              if (isMuted) Icons.AutoMirrored.Outlined.VolumeOff
+              else Icons.AutoMirrored.Outlined.VolumeUp,
+            contentDescription = if (isMuted) "Unmute audio" else "Mute audio",
+            tint = Color.White,
+            modifier = Modifier.size(18.dp),
+          )
+        }
+      }
     }
 
     Column(

@@ -25,10 +25,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.VolumeOff
+import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.PersonAdd
@@ -40,6 +42,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -71,6 +74,7 @@ import com.example.ui.components.IgPlusIcon
 import com.example.ui.components.IgRepostIcon
 import com.example.ui.components.IgShareIcon
 import com.example.ui.components.MediaImage
+import com.example.ui.components.ReelVideoPlayer
 import com.example.ui.components.StoryAvatarRing
 import com.example.ui.components.VerifiedBadge
 import com.example.ui.theme.LocalIgColors
@@ -97,6 +101,16 @@ fun HomeFeedScreen(
   onOpenReelPlayer: (Int) -> Unit,
 ) {
   val igColors = LocalIgColors.current
+  val listState = rememberLazyListState()
+  val activeReelIndex by remember {
+    derivedStateOf {
+      val layout = listState.layoutInfo
+      val visible = layout.visibleItemsInfo.filter { it.index >= 1 }
+      val viewportCenter = (layout.viewportStartOffset + layout.viewportEndOffset) / 2
+      val closest = visible.minByOrNull { kotlin.math.abs((it.offset + it.size / 2) - viewportCenter) }
+      (closest?.index?.minus(1)) ?: 0
+    }
+  }
 
   Column(
     modifier =
@@ -160,7 +174,11 @@ fun HomeFeedScreen(
       }
     }
 
-    LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 14.dp)) {
+    LazyColumn(
+      state = listState,
+      modifier = Modifier.fillMaxSize(),
+      contentPadding = PaddingValues(bottom = 14.dp),
+    ) {
       item {
         LazyRow(
           contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
@@ -249,6 +267,7 @@ fun HomeFeedScreen(
         InstagramPostCard(
           profile = profile,
           reel = reel,
+          isVideoActive = (activeReelIndex == index),
           onOpenReelPlayer = { onOpenReelPlayer(index) },
           onOpenInsights = { onOpenInsights(reel.id) },
           onEditReel = { onEditReel(reel.id) },
@@ -263,12 +282,14 @@ fun HomeFeedScreen(
 fun InstagramPostCard(
   profile: CreatorProfileEntity,
   reel: ReelInsightEntity,
+  isVideoActive: Boolean = false,
   onOpenReelPlayer: () -> Unit,
   onOpenInsights: () -> Unit,
   onEditReel: () -> Unit,
 ) {
   val igColors = LocalIgColors.current
   var isLiked by remember { mutableStateOf(false) }
+  var isMuted by remember { mutableStateOf(true) }
   var isCaptionExpanded by remember { mutableStateOf(false) }
   val totalLikes = reel.likesCount + if (isLiked) 1L else 0L
   val formattedAudio =
@@ -338,8 +359,11 @@ fun InstagramPostCard(
           .background(Color.Black)
           .combinedClickable(onClick = onOpenReelPlayer, onLongClick = onEditReel)
     ) {
-      MediaImage(
-        path = reel.thumbnailPath,
+      ReelVideoPlayer(
+        videoPath = reel.videoPath,
+        thumbnailPath = reel.thumbnailPath,
+        isPlaying = isVideoActive,
+        isMuted = isMuted,
         contentDescription = reel.title,
         modifier = Modifier.fillMaxSize(),
       )
@@ -360,12 +384,15 @@ fun InstagramPostCard(
             .padding(12.dp)
             .size(28.dp)
             .clip(CircleShape)
-            .background(Color.Black.copy(alpha = 0.58f)),
+            .background(Color.Black.copy(alpha = 0.58f))
+            .clickable { isMuted = !isMuted },
         contentAlignment = Alignment.Center,
       ) {
         Icon(
-          imageVector = Icons.AutoMirrored.Outlined.VolumeOff,
-          contentDescription = null,
+          imageVector =
+            if (isMuted) Icons.AutoMirrored.Outlined.VolumeOff
+            else Icons.AutoMirrored.Outlined.VolumeUp,
+          contentDescription = if (isMuted) "Unmute video" else "Mute video",
           tint = Color.White,
           modifier = Modifier.size(15.dp),
         )

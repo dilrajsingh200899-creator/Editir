@@ -68,6 +68,7 @@ data class ReelInsightEntity(
   val viewsXAxisLabelsCsv: String = "0,3h,6h",
   val viewsProgressFraction: Float = 1.0f,
   val viewsChartMaxOverride: Long = 0L,
+  val videoPath: String = "",
 )
 
 data class LabelValue(val label: String, val value: Float)

@@ -25,6 +25,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -51,6 +54,15 @@ fun ProfilePostsScreen(
   val igColors = LocalIgColors.current
   val safeIndex = initialIndex.coerceIn(0, (reels.size - 1).coerceAtLeast(0))
   val listState = rememberLazyListState(initialFirstVisibleItemIndex = safeIndex)
+  val activeReelIndex by remember {
+    derivedStateOf {
+      val layout = listState.layoutInfo
+      val visible = layout.visibleItemsInfo
+      val viewportCenter = (layout.viewportStartOffset + layout.viewportEndOffset) / 2
+      visible.minByOrNull { kotlin.math.abs((it.offset + it.size / 2) - viewportCenter) }?.index
+        ?: safeIndex
+    }
+  }
 
   Column(
     modifier =
@@ -92,6 +104,7 @@ fun ProfilePostsScreen(
         InstagramPostCard(
           profile = profile,
           reel = reel,
+          isVideoActive = (activeReelIndex == index),
           onOpenReelPlayer = { onOpenReelPlayer(index) },
           onOpenInsights = { onOpenInsights(reel.id) },
           onEditReel = { onEditReel(reel.id) },

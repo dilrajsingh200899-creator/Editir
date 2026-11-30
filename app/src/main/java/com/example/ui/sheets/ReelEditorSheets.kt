@@ -26,6 +26,7 @@ import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.VideoLibrary
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -39,6 +40,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -52,8 +54,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.data.AiGraphRequest
 import com.example.data.LabelValue
 import com.example.data.ReelInsightEntity
+import com.example.ui.AiGraphUiState
 import com.example.ui.CurvePreset
 import com.example.ui.ReelEditorTab
 import com.example.ui.RetentionPreset
@@ -67,8 +72,11 @@ import com.example.util.Formatters
 fun EditReelInsightsSheet(
   reel: ReelInsightEntity,
   initialTab: ReelEditorTab,
+  aiGraphState: AiGraphUiState,
+  onGenerateAiGraphs: (AiGraphRequest) -> Unit,
+  onResetAiGraphState: () -> Unit,
   onAutoBalance: (ReelInsightEntity, Long) -> ReelInsightEntity,
-  onPickMedia: (Uri, (String, Int?) -> Unit) -> Unit,
+  onPickMedia: (Uri, (String, String, Int?) -> Unit) -> Unit,
   onSave: (ReelInsightEntity) -> Unit,
   onDelete: (Long) -> Unit,
   onDismiss: () -> Unit,
@@ -83,6 +91,7 @@ fun EditReelInsightsSheet(
   var postedDate by remember(reel) { mutableStateOf(reel.postedDateLabel) }
   var durationStr by remember(reel) { mutableStateOf(reel.durationSeconds.toString()) }
   var thumbnailPath by remember(reel) { mutableStateOf(reel.thumbnailPath) }
+  var videoPath by remember(reel) { mutableStateOf(reel.videoPath) }
   var isPinned by remember(reel) { mutableStateOf(reel.isPinned) }
 
   var viewsStr by remember(reel) { mutableStateOf(reel.viewsCount.toString()) }
@@ -134,12 +143,39 @@ fun EditReelInsightsSheet(
   var feedPct by remember(reel) { mutableFloatStateOf(initialTraffic.getOrNull(3)?.value ?: 8f) }
   var genderMalePct by remember(reel) { mutableFloatStateOf(reel.genderMalePct) }
   var topCountriesCsv by remember(reel) { mutableStateOf(reel.topCountriesCsv) }
+  var aiTimelineNote by remember(reel) { mutableStateOf("24 hours ago (Nov 29 - Dec 1)") }
+
+  LaunchedEffect(aiGraphState) {
+    if (aiGraphState is AiGraphUiState.Success) {
+      val generated = aiGraphState.data
+      viewsPoints = generated.viewsTrend
+      typicalPoints = generated.typicalTrend
+      retentionPoints = generated.retentionCurve
+      likeTimingPoints = generated.likeTimingCurve
+      xStartLabel = generated.xStartLabel
+      xMidLabel = generated.xMidLabel
+      xEndLabel = generated.xEndLabel
+      viewsProgressFraction = generated.viewsProgressFraction
+      viewsChartMaxStr =
+        if (generated.viewsChartMaxOverride > 0L) generated.viewsChartMaxOverride.toString() else ""
+      reachStr = generated.accountsReached.toString()
+      visitsStr = generated.profileVisits.toString()
+      followsStr = generated.followsFromReel.toString()
+      avgWatchStr = generated.avgWatchTimeSeconds.toInt().toString()
+      nonFollowersPct = generated.nonFollowersPct
+      reelsTabPct = generated.reelsTabPct
+      explorePct = generated.explorePct
+      profilePct = generated.profilePct
+      feedPct = generated.feedPct
+    }
+  }
 
   val mediaPicker =
     rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
       if (uri != null) {
-        onPickMedia(uri) { savedPath, videoDuration ->
-          thumbnailPath = savedPath
+        onPickMedia(uri) { savedThumb, savedVideo, videoDuration ->
+          if (savedThumb.isNotBlank()) thumbnailPath = savedThumb
+          videoPath = savedVideo
           if (videoDuration != null) {
             durationStr = videoDuration.toString()
           }
@@ -167,38 +203,243 @@ fun EditReelInsightsSheet(
         fontWeight = FontWeight.Bold,
       )
 
-      // 4 Editor Tabs
+      // 5 Editor Tabs including AI Auto-Graph
       Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
       ) {
         listOf(
+          ReelEditorTab.AI to "AI ✨",
           ReelEditorTab.METRICS to "Metrics",
           ReelEditorTab.GRAPHS to "Graphs",
           ReelEditorTab.AUDIENCE to "Audience",
           ReelEditorTab.MEDIA to "Video",
         ).forEach { (tab, label) ->
           val selected = activeTab == tab
+          val tabBg =
+            when {
+              selected -> igColors.textPrimary
+              tab == ReelEditorTab.AI -> igColors.magenta.copy(alpha = 0.14f)
+              else -> igColors.surfaceElevated
+            }
+          val tabTextColor =
+            when {
+              selected -> igColors.background
+              tab == ReelEditorTab.AI -> igColors.magenta
+              else -> igColors.textPrimary
+            }
           Box(
             modifier =
               Modifier.weight(1f)
                 .clip(RoundedCornerShape(8.dp))
-                .background(if (selected) igColors.textPrimary else igColors.surfaceElevated)
+                .background(tabBg)
                 .clickable { activeTab = tab }
                 .padding(vertical = 8.dp),
             contentAlignment = Alignment.Center,
           ) {
             Text(
               text = label,
-              style = MaterialTheme.typography.labelMedium,
-              color = if (selected) igColors.background else igColors.textPrimary,
+              style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.5.sp),
+              color = tabTextColor,
               fontWeight = FontWeight.SemiBold,
+              maxLines = 1,
             )
           }
         }
       }
 
       when (activeTab) {
+        ReelEditorTab.AI -> {
+          Text(
+            text = "AI Auto-Graph Generator",
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold,
+          )
+          Text(
+            text =
+              "Enter your Views, Likes, Saves, Shares & timeline — AI automatically builds all 4 Instagram graphs (Views over time, Typical reel, Watch retention, When people liked) and audience metrics.",
+            style = MaterialTheme.typography.bodySmall,
+            color = igColors.textSecondary,
+          )
+
+          Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(
+              value = viewsStr,
+              onValueChange = { viewsStr = it.filter(Char::isDigit) },
+              label = { Text("Views") },
+              keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+              singleLine = true,
+              modifier = Modifier.weight(1f).testTag("ai_views_input"),
+            )
+            OutlinedTextField(
+              value = likesStr,
+              onValueChange = { likesStr = it.filter(Char::isDigit) },
+              label = { Text("Likes") },
+              keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+              singleLine = true,
+              modifier = Modifier.weight(1f).testTag("ai_likes_input"),
+            )
+          }
+
+          Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(
+              value = savesStr,
+              onValueChange = { savesStr = it.filter(Char::isDigit) },
+              label = { Text("Saves") },
+              keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+              singleLine = true,
+              modifier = Modifier.weight(1f).testTag("ai_saves_input"),
+            )
+            OutlinedTextField(
+              value = sharesStr,
+              onValueChange = { sharesStr = it.filter(Char::isDigit) },
+              label = { Text("Shares") },
+              keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+              singleLine = true,
+              modifier = Modifier.weight(1f).testTag("ai_shares_input"),
+            )
+            OutlinedTextField(
+              value = commentsStr,
+              onValueChange = { commentsStr = it.filter(Char::isDigit) },
+              label = { Text("Comments") },
+              keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+              singleLine = true,
+              modifier = Modifier.weight(1f),
+            )
+          }
+
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+          ) {
+            listOf(
+              "24h" to "24 hours ago (Nov 29 - Dec 1), partial cutoff",
+              "6h" to "6 hours ago (0 / 3h / 6h), fast early views",
+              "7d" to "7 days ago (0 / 3d / 7d), steady Explore growth",
+              "30d" to "30 days ago (0 / 15d / 30d), viral long tail",
+            ).forEach { (chipLabel, notePreset) ->
+              val selected = aiTimelineNote.startsWith(notePreset.take(8))
+              Box(
+                modifier =
+                  Modifier.weight(1f)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(if (selected) igColors.textPrimary else igColors.surfaceElevated)
+                    .clickable { aiTimelineNote = notePreset }
+                    .padding(vertical = 8.dp),
+                contentAlignment = Alignment.Center,
+              ) {
+                Text(
+                  text = chipLabel,
+                  style = MaterialTheme.typography.labelMedium,
+                  color = if (selected) igColors.background else igColors.textPrimary,
+                  fontWeight = FontWeight.SemiBold,
+                )
+              }
+            }
+          }
+
+          OutlinedTextField(
+            value = aiTimelineNote,
+            onValueChange = { aiTimelineNote = it },
+            label = { Text("Upload time / graph style note") },
+            placeholder = { Text("e.g. 24h ago Nov 29 - Dec 1, viral shares") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth().testTag("ai_timeline_note_input"),
+          )
+
+          Button(
+            onClick = {
+              onGenerateAiGraphs(
+                AiGraphRequest(
+                  views = viewsStr.toLongOrNull() ?: reel.viewsCount,
+                  likes = likesStr.toLongOrNull() ?: reel.likesCount,
+                  comments = commentsStr.toLongOrNull() ?: reel.commentsCount,
+                  shares = sharesStr.toLongOrNull() ?: reel.sharesCount,
+                  saves = savesStr.toLongOrNull() ?: reel.savesCount,
+                  durationSeconds = durationStr.toIntOrNull() ?: reel.durationSeconds,
+                  postedDateLabel = postedDate,
+                  timelineNotes = aiTimelineNote,
+                )
+              )
+            },
+            enabled = aiGraphState !is AiGraphUiState.Loading,
+            colors = ButtonDefaults.buttonColors(containerColor = igColors.magenta),
+            shape = RoundedCornerShape(10.dp),
+            modifier = Modifier.fillMaxWidth().height(46.dp).testTag("ai_generate_graphs_button"),
+          ) {
+            if (aiGraphState is AiGraphUiState.Loading) {
+              CircularProgressIndicator(
+                color = Color.White,
+                strokeWidth = 2.dp,
+                modifier = Modifier.size(18.dp),
+              )
+              Spacer(modifier = Modifier.width(8.dp))
+              Text("Building graphs with AI...", color = Color.White, fontWeight = FontWeight.SemiBold)
+            } else {
+              Icon(
+                Icons.Outlined.AutoAwesome,
+                contentDescription = null,
+                tint = Color.White,
+                modifier = Modifier.size(18.dp),
+              )
+              Spacer(modifier = Modifier.width(8.dp))
+              Text("Auto-generate graphs with AI", color = Color.White, fontWeight = FontWeight.SemiBold)
+            }
+          }
+
+          when (aiGraphState) {
+            is AiGraphUiState.Success -> {
+              Box(
+                modifier =
+                  Modifier.fillMaxWidth()
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(igColors.growthGreen.copy(alpha = 0.14f))
+                    .padding(12.dp)
+              ) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                  Text(
+                    text = "All 4 graphs & metrics ready (${xStartLabel} – ${xEndLabel})",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = igColors.growthGreen,
+                    fontWeight = FontWeight.Bold,
+                  )
+                  Text(
+                    text = aiGraphState.data.summaryNote,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = igColors.textPrimary,
+                  )
+                  Text(
+                    text = "Tap 'Save insights' below to apply, or switch to Graphs tab to inspect.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = igColors.textSecondary,
+                  )
+                }
+              }
+            }
+            is AiGraphUiState.Error -> {
+              Box(
+                modifier =
+                  Modifier.fillMaxWidth()
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(igColors.heartRed.copy(alpha = 0.12f))
+                    .padding(12.dp)
+              ) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                  Text(
+                    text = aiGraphState.message,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = igColors.heartRed,
+                  )
+                  TextButton(onClick = onResetAiGraphState) {
+                    Text("Dismiss", color = igColors.textPrimary)
+                  }
+                }
+              }
+            }
+            else -> Unit
+          }
+        }
+
         ReelEditorTab.METRICS -> {
           // 1-tap Presets + Auto-balance
           Row(
@@ -610,16 +851,25 @@ fun EditReelInsightsSheet(
               contentDescription = title,
               modifier = Modifier.width(64.dp).height(96.dp).clip(RoundedCornerShape(10.dp)),
             )
-            OutlinedButton(
-              onClick = {
-                mediaPicker.launch(
-                  PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo)
-                )
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+              OutlinedButton(
+                onClick = {
+                  mediaPicker.launch(
+                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo)
+                  )
+                }
+              ) {
+                Icon(Icons.Outlined.VideoLibrary, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("Pick video or cover")
               }
-            ) {
-              Icon(Icons.Outlined.VideoLibrary, contentDescription = null, modifier = Modifier.size(18.dp))
-              Spacer(modifier = Modifier.width(8.dp))
-              Text("Pick video or cover")
+              Text(
+                text =
+                  if (videoPath.isNotBlank()) "Playable video attached (${durationStr}s)"
+                  else "Cover image only",
+                style = MaterialTheme.typography.bodySmall,
+                color = if (videoPath.isNotBlank()) igColors.growthGreen else igColors.textSecondary,
+              )
             }
           }
 
@@ -706,6 +956,7 @@ fun EditReelInsightsSheet(
               postedDateLabel = postedDate.trim().ifEmpty { reel.postedDateLabel },
               durationSeconds = (durationStr.toIntOrNull() ?: reel.durationSeconds).coerceIn(3, 600),
               thumbnailPath = thumbnailPath,
+              videoPath = videoPath,
               isPinned = isPinned,
               viewsCount = v,
               initialPlaysCount = initialStr.toLongOrNull() ?: reel.initialPlaysCount,
@@ -766,8 +1017,15 @@ private fun TrafficSlider(label: String, value: Float, onValueChange: (Float) ->
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddReelSheet(
-  onPickMedia: (Uri, (String, Int?) -> Unit) -> Unit,
-  onCreateReel: (title: String, thumbnailPath: String, durationSec: Int, views: Long, preset: CurvePreset) -> Unit,
+  onPickMedia: (Uri, (String, String, Int?) -> Unit) -> Unit,
+  onCreateReel: (
+    title: String,
+    thumbnailPath: String,
+    videoPath: String,
+    durationSec: Int,
+    views: Long,
+    preset: CurvePreset,
+  ) -> Unit,
   onDismiss: () -> Unit,
 ) {
   val igColors = LocalIgColors.current
@@ -777,13 +1035,15 @@ fun AddReelSheet(
   var viewsStr by remember { mutableStateOf("248500") }
   var durationStr by remember { mutableStateOf("21") }
   var thumbnailPath by remember { mutableStateOf("res:reel_1") }
+  var videoPath by remember { mutableStateOf("") }
   var selectedCurve by remember { mutableStateOf(CurvePreset.VIRAL_SPIKE) }
 
   val mediaPicker =
     rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
       if (uri != null) {
-        onPickMedia(uri) { savedPath, videoDuration ->
-          thumbnailPath = savedPath
+        onPickMedia(uri) { savedThumb, savedVideo, videoDuration ->
+          if (savedThumb.isNotBlank()) thumbnailPath = savedThumb
+          videoPath = savedVideo
           if (videoDuration != null) {
             durationStr = videoDuration.toString()
           }
@@ -835,9 +1095,11 @@ fun AddReelSheet(
             Text("Choose video or photo")
           }
           Text(
-            text = "Extracts video cover & real duration automatically",
+            text =
+              if (videoPath.isNotBlank()) "Video ready (${durationStr}s) — plays automatically in Reels & Posts"
+              else "Extracts video cover & saves playable video automatically",
             style = MaterialTheme.typography.bodySmall,
-            color = igColors.textSecondary,
+            color = if (videoPath.isNotBlank()) igColors.growthGreen else igColors.textSecondary,
           )
         }
       }
@@ -903,6 +1165,7 @@ fun AddReelSheet(
           onCreateReel(
             title,
             thumbnailPath,
+            videoPath,
             (durationStr.toIntOrNull() ?: 21).coerceIn(3, 600),
             viewsStr.toLongOrNull() ?: 125_000L,
             selectedCurve,

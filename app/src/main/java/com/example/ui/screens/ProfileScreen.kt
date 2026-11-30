@@ -29,7 +29,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.PushPin
-import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -44,7 +43,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -61,6 +59,7 @@ import com.example.ui.components.IgBoostArrowIcon
 import com.example.ui.components.IgChevronDownIcon
 import com.example.ui.components.IgEyeViewIcon
 import com.example.ui.components.IgGridIcon
+import com.example.ui.components.IgLinkIcon
 import com.example.ui.components.IgMenuHamburgerIcon
 import com.example.ui.components.IgPlusIcon
 import com.example.ui.components.IgReelsIcon
@@ -136,7 +135,14 @@ fun ProfileScreen(
           VerifiedBadge(size = 15.dp)
         }
         Spacer(modifier = Modifier.width(3.dp))
-        IgChevronDownIcon(color = igColors.textPrimary, size = 15.dp)
+        IgChevronDownIcon(color = igColors.textPrimary, size = 13.dp)
+        Spacer(modifier = Modifier.width(5.dp))
+        Box(
+          modifier =
+            Modifier.size(7.dp)
+              .clip(CircleShape)
+              .background(igColors.heartRed)
+        )
       }
 
       Row(
@@ -160,7 +166,7 @@ fun ProfileScreen(
               .padding(8.dp),
           contentAlignment = Alignment.Center,
         ) {
-          IgMenuHamburgerIcon(color = igColors.textPrimary, size = 24.dp)
+          IgMenuHamburgerIcon(color = igColors.textPrimary, size = 23.dp)
         }
       }
     }
@@ -185,8 +191,8 @@ fun ProfileScreen(
 
             // Floating Note thought pill overlapping top of avatar
             ProfileNoteBubble(
-              text = "Obsessed\nwith...",
-              modifier = Modifier.align(Alignment.TopCenter).offset(y = (-20).dp),
+              text = "Inspo\nneeded...",
+              modifier = Modifier.align(Alignment.TopCenter).offset(x = 2.dp, y = (-20).dp),
               onClick = onEditProfile,
             )
 
@@ -280,11 +286,9 @@ fun ProfileScreen(
           if (profile.websiteLink.isNotBlank()) {
             Spacer(modifier = Modifier.height(4.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-              Icon(
-                imageVector = Icons.Outlined.Link,
-                contentDescription = null,
-                tint = igColors.linkBlue,
-                modifier = Modifier.size(16.dp).rotate(-35f),
+              IgLinkIcon(
+                color = igColors.linkBlue,
+                size = 15.dp,
               )
               Spacer(modifier = Modifier.width(6.dp))
               Text(
@@ -556,7 +560,7 @@ private fun ProfileTabSlot(
       Box(
         modifier =
           Modifier.align(Alignment.BottomCenter)
-            .width(62.dp)
+            .width(74.dp)
             .height(2.dp)
             .background(igColors.textPrimary)
       )
@@ -604,7 +608,7 @@ private fun ReelGridTile(
       )
     } else if (!isReelsTab) {
       Box(modifier = Modifier.align(Alignment.TopEnd).padding(6.dp)) {
-        IgReelsIcon(color = Color.White, filled = true, size = 19.dp)
+        IgReelsIcon(color = Color.White, filled = true, size = 16.dp)
       }
     }
 
@@ -612,7 +616,7 @@ private fun ReelGridTile(
       modifier = Modifier.align(Alignment.BottomStart).padding(horizontal = 6.dp, vertical = 5.dp),
       verticalAlignment = Alignment.CenterVertically,
     ) {
-      IgEyeViewIcon(color = Color.White, size = 16.dp)
+      IgEyeViewIcon(color = Color.White, size = 15.dp)
       Spacer(modifier = Modifier.width(4.dp))
       Text(
         text = Formatters.formatCompact(reel.viewsCount),

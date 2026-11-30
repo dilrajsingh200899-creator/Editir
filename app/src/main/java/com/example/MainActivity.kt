@@ -51,10 +51,12 @@ import com.example.ui.sheets.EditReelInsightsSheet
 import com.example.ui.sheets.MenuAndAppearanceSheet
 import com.example.ui.theme.LocalIgColors
 import com.example.ui.theme.ReelMetricsTheme
+import com.example.util.configureAppCheck
 
 class MainActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
+    configureAppCheck(this, intent)
     enableEdgeToEdge()
     setContent { ReelMetricsApp() }
   }
@@ -70,6 +72,7 @@ fun ReelMetricsApp(viewModel: ReelMetricsViewModel = viewModel()) {
   val editorSheet by viewModel.editorSheet.collectAsStateWithLifecycle()
   val timeframe by viewModel.timeframe.collectAsStateWithLifecycle()
   val selectedReelIndex by viewModel.selectedReelIndex.collectAsStateWithLifecycle()
+  val aiGraphState by viewModel.aiGraphState.collectAsStateWithLifecycle()
 
   val isDarkMode = profile?.isDarkMode ?: false
 
@@ -247,6 +250,9 @@ fun ReelMetricsApp(viewModel: ReelMetricsViewModel = viewModel()) {
             EditReelInsightsSheet(
               reel = reel,
               initialTab = sheet.initialTab,
+              aiGraphState = aiGraphState,
+              onGenerateAiGraphs = viewModel::generateAiGraphs,
+              onResetAiGraphState = viewModel::resetAiGraphState,
               onAutoBalance = viewModel::autoBalanceReelFromViews,
               onPickMedia = viewModel::importMediaForReel,
               onSave = viewModel::updateReel,
@@ -260,8 +266,8 @@ fun ReelMetricsApp(viewModel: ReelMetricsViewModel = viewModel()) {
         is EditorSheetState.AddReel ->
           AddReelSheet(
             onPickMedia = viewModel::importMediaForReel,
-            onCreateReel = { title, thumb, dur, views, preset ->
-              val created = viewModel.createNewReelTemplate(title, thumb, dur, views, preset)
+            onCreateReel = { title, thumb, videoPath, dur, views, preset ->
+              val created = viewModel.createNewReelTemplate(title, thumb, videoPath, dur, views, preset)
               viewModel.addReel(created, openInsightsImmediately = true)
             },
             onDismiss = viewModel::closeEditor,

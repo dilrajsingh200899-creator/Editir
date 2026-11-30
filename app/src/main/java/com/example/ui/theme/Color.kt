@@ -15,12 +15,14 @@ val IgDarkLinkBlue = Color(0xFFE0F1FF)
 
 val IgLightBackground = Color(0xFFFFFFFF)
 val IgLightSurface = Color(0xFFFFFFFF)
-val IgLightSurfaceElevated = Color(0xFFEFEFEF)
-val IgLightSurfaceCard = Color(0xFFF5F5F5)
+val IgLightSurfaceElevated = Color(0xFFF0F1F3)
+val IgLightSurfaceCard = Color(0xFFF3F4F6)
+val IgLightSummaryCard = Color(0xFFF5F6F8)
+val IgLightSummaryBorder = Color(0xFFECEEF1)
 val IgLightTextPrimary = Color(0xFF000000)
-val IgLightTextSecondary = Color(0xFF737373)
-val IgLightDivider = Color(0xFFDBDBDB)
-val IgLightLinkBlue = Color(0xFF00376B)
+val IgLightTextSecondary = Color(0xFF6B6E73)
+val IgLightDivider = Color(0xFFE5E6EA)
+val IgLightLinkBlue = Color(0xFF284EA8)
 
 val IgBlue = Color(0xFF0095F6)
 val IgVerifiedBlue = Color(0xFF0095F6)
@@ -40,6 +42,8 @@ data class IgExtendedColors(
   val surface: Color,
   val surfaceElevated: Color,
   val surfaceCard: Color,
+  val summaryCardSurface: Color,
+  val summaryCardBorder: Color,
   val textPrimary: Color,
   val textSecondary: Color,
   val divider: Color,
@@ -63,6 +67,8 @@ val DarkIgExtendedColors =
     surface = IgDarkSurface,
     surfaceElevated = IgDarkSurfaceElevated,
     surfaceCard = IgDarkSurfaceCard,
+    summaryCardSurface = IgDarkSurfaceCard,
+    summaryCardBorder = IgDarkDivider,
     textPrimary = IgDarkTextPrimary,
     textSecondary = IgDarkTextSecondary,
     divider = IgDarkDivider,
@@ -76,6 +82,8 @@ val LightIgExtendedColors =
     surface = IgLightSurface,
     surfaceElevated = IgLightSurfaceElevated,
     surfaceCard = IgLightSurfaceCard,
+    summaryCardSurface = IgLightSummaryCard,
+    summaryCardBorder = IgLightSummaryBorder,
     textPrimary = IgLightTextPrimary,
     textSecondary = IgLightTextSecondary,
     divider = IgLightDivider,

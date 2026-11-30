@@ -4,6 +4,10 @@ import android.app.Application
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import android.util.Log
+import com.example.data.AiGeneratedGraphData
+import com.example.data.AiGraphGenerator
+import com.example.data.AiGraphRequest
 import com.example.data.AppDatabase
 import com.example.data.CreatorProfileEntity
 import com.example.data.ReelInsightEntity
@@ -11,8 +15,10 @@ import com.example.data.ReelMetricsRepository
 import com.example.data.SampleDataFactory
 import com.example.util.Formatters
 import com.example.util.MediaHelper
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -40,10 +46,21 @@ sealed class OverlayScreen {
 }
 
 enum class ReelEditorTab {
+  AI,
   METRICS,
   GRAPHS,
   AUDIENCE,
   MEDIA,
+}
+
+sealed interface AiGraphUiState {
+  data object Idle : AiGraphUiState
+
+  data object Loading : AiGraphUiState
+
+  data class Success(val data: AiGeneratedGraphData) : AiGraphUiState
+
+  data class Error(val message: String) : AiGraphUiState
 }
 
 sealed class EditorSheetState {
@@ -109,6 +126,10 @@ class ReelMetricsViewModel(application: Application) : AndroidViewModel(applicat
   val selectedReelIndex: StateFlow<Int> = _selectedReelIndex.asStateFlow()
 
   private val _seedFallbackActive = MutableStateFlow(false)
+
+  private val aiGraphGenerator = AiGraphGenerator()
+  private val _aiGraphState = MutableStateFlow<AiGraphUiState>(AiGraphUiState.Idle)
+  val aiGraphState: StateFlow<AiGraphUiState> = _aiGraphState.asStateFlow()
 
   init {
     val dao = AppDatabase.getInstance(application).reelMetricsDao()
@@ -178,11 +199,37 @@ class ReelMetricsViewModel(application: Application) : AndroidViewModel(applicat
   }
 
   fun openEditor(sheet: EditorSheetState) {
+    _aiGraphState.value = AiGraphUiState.Idle
     _editorSheet.value = sheet
   }
 
   fun closeEditor() {
+    _aiGraphState.value = AiGraphUiState.Idle
     _editorSheet.value = null
+  }
+
+  fun resetAiGraphState() {
+    _aiGraphState.value = AiGraphUiState.Idle
+  }
+
+  fun generateAiGraphs(request: AiGraphRequest) {
+    viewModelScope.launch {
+      _aiGraphState.value = AiGraphUiState.Loading
+      try {
+        val result = aiGraphGenerator.generateGraphs(request)
+        _aiGraphState.value = AiGraphUiState.Success(result)
+      } catch (e: TimeoutCancellationException) {
+        Log.e("AiGraphVM", "AI graph generation timed out", e)
+        _aiGraphState.value =
+          AiGraphUiState.Error("AI graph generation timed out after 60s. Please try again.")
+      } catch (e: CancellationException) {
+        throw e
+      } catch (e: Exception) {
+        Log.e("AiGraphVM", "AI graph generation failed", e)
+        _aiGraphState.value =
+          AiGraphUiState.Error(e.localizedMessage ?: "Failed to generate AI graphs.")
+      }
+    }
   }
 
   fun selectTimeframe(timeframe: DashboardTimeframe) {
@@ -294,11 +341,11 @@ class ReelMetricsViewModel(application: Application) : AndroidViewModel(applicat
     }
   }
 
-  fun importMediaForReel(uri: Uri, onResult: (String, Int?) -> Unit) {
+  fun importMediaForReel(uri: Uri, onResult: (String, String, Int?) -> Unit) {
     viewModelScope.launch {
       val imported = MediaHelper.importPickedMedia(getApplication(), uri)
       if (imported != null) {
-        onResult(imported.thumbnailPath, imported.durationSeconds)
+        onResult(imported.thumbnailPath, imported.videoPath, imported.durationSeconds)
       }
     }
   }
@@ -338,6 +385,7 @@ class ReelMetricsViewModel(application: Application) : AndroidViewModel(applicat
   fun createNewReelTemplate(
     title: String,
     thumbnailPath: String,
+    videoPath: String,
     durationSeconds: Int,
     targetViews: Long,
     curvePreset: CurvePreset,
@@ -351,6 +399,7 @@ class ReelMetricsViewModel(application: Application) : AndroidViewModel(applicat
         durationSeconds = durationSeconds.coerceIn(5, 180),
         postedDateLabel = "Today",
         thumbnailPath = thumbnailPath,
+        videoPath = videoPath,
         isPinned = false,
         viewsCount = targetViews,
         initialPlaysCount = 0,
