@@ -154,16 +154,22 @@ fun ViewsOverTimeLineChart(
   xMidLabel: String,
   xEndLabel: String,
   modifier: Modifier = Modifier,
+  primaryProgressFraction: Float = 1.0f,
 ) {
   val igColors = LocalIgColors.current
   var selectedIndex by remember(primaryPoints) { mutableIntStateOf(-1) }
-  val pts = if (primaryPoints.size >= 2) primaryPoints else listOf(0.2f, 0.5f, 0.8f, 1.0f)
+  val pts = if (primaryPoints.size >= 2) primaryPoints else listOf(0.0f, 0.2f, 0.5f, 0.8f)
   val basePts = if (typicalPoints.size >= 2) typicalPoints else List(pts.size) { 0.35f }
+  val clampedProgress = primaryProgressFraction.coerceIn(0.10f, 1.0f)
 
   Column(modifier = modifier.fillMaxWidth()) {
     if (selectedIndex in pts.indices) {
       val selectedVal = (maxTotalValue * pts[selectedIndex]).toLong()
-      val baseVal = (maxTotalValue * basePts[selectedIndex.coerceAtMost(basePts.lastIndex)]).toLong()
+      val baseIdx =
+        ((selectedIndex.toFloat() / (pts.size - 1).coerceAtLeast(1)) * clampedProgress * (basePts.size - 1))
+          .roundToInt()
+          .coerceIn(0, basePts.lastIndex)
+      val baseVal = (maxTotalValue * basePts[baseIdx]).toLong()
       Row(
         modifier =
           Modifier.fillMaxWidth()
@@ -189,22 +195,23 @@ fun ViewsOverTimeLineChart(
 
     Row(modifier = Modifier.fillMaxWidth().height(164.dp), verticalAlignment = Alignment.CenterVertically) {
       Column(
-        modifier = Modifier.fillMaxHeight().padding(end = 8.dp, top = 6.dp, bottom = 10.dp),
+        modifier = Modifier.widthIn(min = 34.dp).fillMaxHeight().padding(end = 8.dp, top = 4.dp, bottom = 8.dp),
         verticalArrangement = Arrangement.SpaceBetween,
+        horizontalAlignment = Alignment.End,
       ) {
         Text(
           text = Formatters.formatCompact(maxTotalValue),
-          style = MaterialTheme.typography.labelSmall,
+          style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
           color = igColors.textSecondary,
         )
         Text(
           text = Formatters.formatCompact(maxTotalValue / 2),
-          style = MaterialTheme.typography.labelSmall,
+          style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
           color = igColors.textSecondary,
         )
         Text(
           text = "0",
-          style = MaterialTheme.typography.labelSmall,
+          style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
           color = igColors.textSecondary,
         )
       }
@@ -213,16 +220,18 @@ fun ViewsOverTimeLineChart(
         modifier =
           Modifier.weight(1f)
             .fillMaxHeight()
-            .pointerInput(pts) {
+            .pointerInput(pts, clampedProgress) {
               detectTapGestures { offset ->
-                val step = size.width.toFloat() / (pts.size - 1).coerceAtLeast(1)
+                val activeW = (size.width.toFloat() * clampedProgress).coerceAtLeast(1f)
+                val step = activeW / (pts.size - 1).coerceAtLeast(1)
                 selectedIndex = (offset.x / step).roundToInt().coerceIn(0, pts.lastIndex)
               }
             }
-            .pointerInput(pts) {
+            .pointerInput(pts, clampedProgress) {
               detectHorizontalDragGestures(
                 onHorizontalDrag = { change, _ ->
-                  val step = size.width.toFloat() / (pts.size - 1).coerceAtLeast(1)
+                  val activeW = (size.width.toFloat() * clampedProgress).coerceAtLeast(1f)
+                  val step = activeW / (pts.size - 1).coerceAtLeast(1)
                   selectedIndex = (change.position.x / step).roundToInt().coerceIn(0, pts.lastIndex)
                 }
               )
@@ -233,6 +242,7 @@ fun ViewsOverTimeLineChart(
         val topPad = 10.dp.toPx()
         val botPad = 12.dp.toPx()
         val usableH = (h - topPad - botPad).coerceAtLeast(10f)
+        val primaryW = w * clampedProgress
 
         // Subtle horizontal grid lines
         for (i in 0..2) {
@@ -245,8 +255,8 @@ fun ViewsOverTimeLineChart(
           )
         }
 
-        // Typical baseline dashed curve
-        val basePath = buildSmoothPath(basePts, w, topPad, usableH)
+        // Typical baseline dashed curve (full timeline width)
+        val basePath = buildLinearPath(basePts, w, topPad, usableH)
         drawPath(
           path = basePath,
           color = igColors.mutedBaseline,
@@ -254,21 +264,27 @@ fun ViewsOverTimeLineChart(
             Stroke(
               width = 2.4.dp.toPx(),
               cap = StrokeCap.Round,
-              pathEffect = PathEffect.dashPathEffect(floatArrayOf(14f, 12f), 0f),
+              join = StrokeJoin.Round,
+              pathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 12f), 0f),
             ),
         )
 
-        // Clean solid Instagram Insights magenta-purple curve
-        val primaryPath = buildSmoothPath(pts, w, topPad, usableH)
+        // Solid Instagram Insights magenta-purple curve (stops at elapsed cutoff for recent reels)
+        val primaryPath = buildLinearPath(pts, primaryW, topPad, usableH)
         drawPath(
           path = primaryPath,
           color = igColors.magenta,
-          style = Stroke(width = 2.8.dp.toPx(), cap = StrokeCap.Round),
+          style =
+            Stroke(
+              width = 3.0.dp.toPx(),
+              cap = StrokeCap.Round,
+              join = StrokeJoin.Round,
+            ),
         )
 
         // Scrubbing indicator
         if (selectedIndex in pts.indices) {
-          val x = (w / (pts.size - 1).coerceAtLeast(1)) * selectedIndex
+          val x = (primaryW / (pts.size - 1).coerceAtLeast(1)) * selectedIndex
           val y = topPad + usableH * (1f - pts[selectedIndex].coerceIn(0f, 1f))
           drawLine(
             color = igColors.textSecondary.copy(alpha = 0.5f),
@@ -283,15 +299,15 @@ fun ViewsOverTimeLineChart(
     }
 
     Row(
-      modifier = Modifier.fillMaxWidth().padding(start = 36.dp, top = 4.dp),
+      modifier = Modifier.fillMaxWidth().padding(start = 34.dp, top = 4.dp),
       horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-      Text(xStartLabel, style = MaterialTheme.typography.labelSmall, color = igColors.textSecondary)
-      Text(xMidLabel, style = MaterialTheme.typography.labelSmall, color = igColors.textSecondary)
-      Text(xEndLabel, style = MaterialTheme.typography.labelSmall, color = igColors.textSecondary)
+      Text(xStartLabel, style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp), color = igColors.textSecondary)
+      Text(xMidLabel, style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp), color = igColors.textSecondary)
+      Text(xEndLabel, style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp), color = igColors.textSecondary)
     }
 
-    Spacer(modifier = Modifier.height(10.dp))
+    Spacer(modifier = Modifier.height(12.dp))
 
     Row(
       modifier = Modifier.fillMaxWidth(),
@@ -301,12 +317,12 @@ fun ViewsOverTimeLineChart(
       Row(verticalAlignment = Alignment.CenterVertically) {
         Box(modifier = Modifier.size(7.dp).clip(CircleShape).background(igColors.magenta))
         Spacer(modifier = Modifier.width(6.dp))
-        Text(primaryLabel, style = MaterialTheme.typography.bodySmall, color = igColors.textSecondary)
+        Text(primaryLabel, style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp), color = igColors.textSecondary)
       }
       Row(verticalAlignment = Alignment.CenterVertically) {
         Box(modifier = Modifier.size(7.dp).clip(CircleShape).background(igColors.mutedBaseline))
         Spacer(modifier = Modifier.width(6.dp))
-        Text(typicalLabel, style = MaterialTheme.typography.bodySmall, color = igColors.textSecondary)
+        Text(typicalLabel, style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp), color = igColors.textSecondary)
       }
     }
   }

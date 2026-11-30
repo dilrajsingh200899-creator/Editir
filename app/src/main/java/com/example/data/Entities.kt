@@ -66,6 +66,8 @@ data class ReelInsightEntity(
   val sortOrder: Int,
   val likeTimingCurveCsv: String = "1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0",
   val viewsXAxisLabelsCsv: String = "0,3h,6h",
+  val viewsProgressFraction: Float = 1.0f,
+  val viewsChartMaxOverride: Long = 0L,
 )
 
 data class LabelValue(val label: String, val value: Float)

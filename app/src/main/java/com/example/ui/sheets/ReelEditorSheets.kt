@@ -118,6 +118,11 @@ fun EditReelInsightsSheet(
   var xStartLabel by remember(reel) { mutableStateOf(initialXLabels.first) }
   var xMidLabel by remember(reel) { mutableStateOf(initialXLabels.second) }
   var xEndLabel by remember(reel) { mutableStateOf(initialXLabels.third) }
+  var viewsProgressFraction by remember(reel) { mutableFloatStateOf(reel.viewsProgressFraction) }
+  var viewsChartMaxStr by
+    remember(reel) {
+      mutableStateOf(if (reel.viewsChartMaxOverride > 0L) reel.viewsChartMaxOverride.toString() else "")
+    }
 
   val initialTraffic = remember(reel) { Formatters.parseLabelValues(reel.trafficSourcesCsv) }
   var reelsTabPct by
@@ -391,16 +396,16 @@ fun EditReelInsightsSheet(
             lineColorEnd = igColors.violet,
             presets =
               listOf(
+                "24h" to listOf(0.0f, 0.03f, 0.03f, 0.03f, 0.03f, 0.07f, 0.11f, 0.13f, 0.13f, 0.13f),
                 "Viral" to CurvePreset.VIRAL_SPIKE.points,
                 "Climb" to CurvePreset.STEADY_CLIMB.points,
-                "Wave" to CurvePreset.ALGORITHM_WAVE.points,
                 "Early" to CurvePreset.EARLY_PEAK.points,
               ),
           )
 
           Spacer(modifier = Modifier.height(6.dp))
           Text(
-            text = "Views timeline (1d / 7d / 30d)",
+            text = "Views timeline (24h dates / 1d / 7d / 30d)",
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Bold,
           )
@@ -409,12 +414,12 @@ fun EditReelInsightsSheet(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
           ) {
             listOf(
-              "6h" to Triple("0", "3h", "6h"),
-              "1d" to Triple("0", "12h", "1d"),
-              "7d" to Triple("0", "3d", "7d"),
-              "30d" to Triple("0", "15d", "30d"),
-              "90d" to Triple("0", "45d", "90d"),
-            ).forEach { (chipLabel, triple) ->
+              Triple("6h", Triple("0", "3h", "6h"), 1.0f),
+              Triple("24h", Triple("Nov 29", "Nov 30", "Dec 1"), 0.38f),
+              Triple("7d", Triple("0", "3d", "7d"), 1.0f),
+              Triple("30d", Triple("0", "15d", "30d"), 1.0f),
+              Triple("90d", Triple("0", "45d", "90d"), 1.0f),
+            ).forEach { (chipLabel, triple, defaultProgress) ->
               val selected = xEndLabel.equals(triple.third, ignoreCase = true)
               Box(
                 modifier =
@@ -425,6 +430,7 @@ fun EditReelInsightsSheet(
                       xStartLabel = triple.first
                       xMidLabel = triple.second
                       xEndLabel = triple.third
+                      viewsProgressFraction = defaultProgress
                     }
                     .padding(vertical = 8.dp),
                 contentAlignment = Alignment.Center,
@@ -464,6 +470,41 @@ fun EditReelInsightsSheet(
               modifier = Modifier.weight(1f),
             )
           }
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+          ) {
+            Column(modifier = Modifier.weight(1.3f)) {
+              Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("This reel cutoff", style = MaterialTheme.typography.bodySmall)
+                Text(
+                  "${(viewsProgressFraction * 100).toInt()}%",
+                  style = MaterialTheme.typography.labelMedium,
+                  color = igColors.magenta,
+                )
+              }
+              Slider(
+                value = viewsProgressFraction,
+                onValueChange = { viewsProgressFraction = it },
+                valueRange = 0.15f..1.0f,
+                colors =
+                  SliderDefaults.colors(
+                    thumbColor = igColors.magenta,
+                    activeTrackColor = igColors.magenta,
+                  ),
+              )
+            }
+            OutlinedTextField(
+              value = viewsChartMaxStr,
+              onValueChange = { viewsChartMaxStr = it.filter(Char::isDigit) },
+              label = { Text("Y-max (e.g. 200)") },
+              placeholder = { Text("Auto") },
+              keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+              singleLine = true,
+              modifier = Modifier.weight(1f),
+            )
+          }
 
           Spacer(modifier = Modifier.height(6.dp))
           Text(
@@ -476,6 +517,13 @@ fun EditReelInsightsSheet(
             onPointsChanged = { typicalPoints = it },
             lineColorStart = igColors.mutedBaseline,
             lineColorEnd = igColors.textSecondary,
+            presets =
+              listOf(
+                "24h Flat" to listOf(0.0f, 0.25f, 0.27f, 0.42f, 0.85f, 0.85f, 0.85f, 0.85f, 0.85f, 0.85f),
+                "Steady" to listOf(0.05f, 0.15f, 0.24f, 0.31f, 0.37f, 0.42f, 0.46f, 0.49f, 0.52f, 0.55f),
+                "Low" to listOf(0.04f, 0.09f, 0.14f, 0.18f, 0.21f, 0.24f, 0.26f, 0.28f, 0.29f, 0.30f),
+                "High" to listOf(0.10f, 0.28f, 0.45f, 0.58f, 0.67f, 0.72f, 0.75f, 0.77f, 0.78f, 0.80f),
+              ),
           )
 
           Spacer(modifier = Modifier.height(6.dp))
@@ -679,6 +727,8 @@ fun EditReelInsightsSheet(
               likeTimingCurveCsv = Formatters.encodeFloatList(likeTimingPoints),
               viewsXAxisLabelsCsv =
                 "${xStartLabel.trim().ifEmpty { "0" }},${xMidLabel.trim().ifEmpty { "3h" }},${xEndLabel.trim().ifEmpty { "6h" }}",
+              viewsProgressFraction = viewsProgressFraction.coerceIn(0.15f, 1.0f),
+              viewsChartMaxOverride = viewsChartMaxStr.toLongOrNull()?.coerceAtLeast(0L) ?: 0L,
               trafficSourcesCsv = trafficCsv,
               genderMalePct = genderMalePct,
               topCountriesCsv = topCountriesCsv,

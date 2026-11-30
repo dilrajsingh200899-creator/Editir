@@ -102,7 +102,9 @@ fun ReelInsightsScreen(
       2 -> reel.nonFollowersPct.coerceIn(1f, 99f) / 100f
       else -> 1f
     }
-  val scaledChartMax = (reel.viewsCount * filteredScale).roundToInt().toLong().coerceAtLeast(1L)
+  val baseChartMax =
+    if (reel.viewsChartMaxOverride > 0L) reel.viewsChartMaxOverride else reel.viewsCount
+  val scaledChartMax = (baseChartMax * filteredScale).roundToInt().toLong().coerceAtLeast(1L)
 
   // Compute authentic engagement rates relative to views
   val denom = reel.viewsCount.coerceAtLeast(1L).toFloat()
@@ -370,6 +372,7 @@ fun ReelInsightsScreen(
                 xStartLabel = xAxisLabels.first,
                 xMidLabel = xAxisLabels.second,
                 xEndLabel = xAxisLabels.third,
+                primaryProgressFraction = reel.viewsProgressFraction,
               )
             }
           }
